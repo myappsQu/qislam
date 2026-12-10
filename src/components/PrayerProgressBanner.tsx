@@ -109,8 +109,8 @@ export default function PrayerProgressBanner() {
 
   return (
     <div
-      className={`mb-3 grid gap-2.5 sm:mb-4 sm:gap-3 ${
-        progress && hijri ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
+      className={`mb-3 grid gap-2 sm:mb-4 sm:gap-3 ${
+        progress && hijri ? "grid-cols-2" : "grid-cols-1"
       }`}
     >
       {progress && banner && (
@@ -120,37 +120,37 @@ export default function PrayerProgressBanner() {
             backgroundColor: "var(--bg-card)",
             borderColor: "var(--border-subtle)",
           }}
-          className="flex flex-col justify-between rounded-2xl border p-3.5 transition hover:opacity-95 sm:p-4"
+          className="flex min-w-0 flex-col justify-between rounded-2xl border p-2.5 transition hover:opacity-95 sm:p-4"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} />
-              <span
-                style={{ color: "var(--text-primary)" }}
-                className="text-xs font-semibold sm:text-sm"
-              >
-                Menuju {progress.toLabel} • {progress.toTime}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs">
-              <span
-                style={{ color: "var(--text-muted)" }}
-                className="inline-flex items-center gap-1"
-              >
-                <MapPin className="h-3 w-3" />
-                {banner.locationLabel}
-              </span>
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" style={{ color: "var(--accent)" }} />
+                <span
+                  style={{ color: "var(--text-primary)" }}
+                  className="truncate text-[11px] font-semibold sm:text-sm"
+                >
+                  {progress.toLabel} • {progress.toTime}
+                </span>
+              </div>
               <span
                 style={{
                   backgroundColor: "var(--bg-surface)",
                   color: "var(--accent)",
                 }}
-                className="rounded-md px-2 py-0.5 font-semibold tabular-nums"
+                className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums sm:px-2 sm:text-xs"
               >
                 {formatRemaining(progress.remainingMinutes)}
               </span>
             </div>
+
+            <p
+              style={{ color: "var(--text-muted)" }}
+              className="flex items-center gap-1 truncate text-[10px] sm:text-xs"
+            >
+              <MapPin className="h-3 w-3 shrink-0" />
+              <span className="truncate">{banner.locationLabel}</span>
+            </p>
           </div>
 
           <div
@@ -160,7 +160,7 @@ export default function PrayerProgressBanner() {
             aria-valuemax={100}
             aria-label={`Progress waktu dari ${progress.fromLabel} ke ${progress.toLabel}`}
             style={{ backgroundColor: "var(--bg-surface)" }}
-            className="mt-2.5 h-2 w-full overflow-hidden rounded-full"
+            className="mt-2 h-1.5 w-full overflow-hidden rounded-full sm:mt-2.5 sm:h-2"
           >
             <div
               style={{
@@ -173,20 +173,22 @@ export default function PrayerProgressBanner() {
 
           <div
             style={{ color: "var(--text-muted)" }}
-            className="mt-2 flex items-center justify-between text-[11px] tabular-nums"
+            className="mt-1.5 flex items-center justify-between gap-1 text-[10px] tabular-nums sm:mt-2 sm:text-[11px]"
           >
-            <span>
-              {progress.fromLabel} {progress.fromTime}
+            <span className="truncate">
+              <span className="hidden sm:inline">{progress.fromLabel} </span>
+              {progress.fromTime}
             </span>
             <span
               style={{ color: "var(--accent)" }}
-              className="inline-flex items-center gap-1 font-semibold"
+              className="inline-flex shrink-0 items-center gap-0.5 font-semibold"
             >
               <span>{progress.percent}%</span>
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
             </span>
-            <span>
-              {progress.toLabel} {progress.toTime}
+            <span className="truncate">
+              <span className="hidden sm:inline">{progress.toLabel} </span>
+              {progress.toTime}
             </span>
           </div>
         </Link>
@@ -199,14 +201,14 @@ export default function PrayerProgressBanner() {
             backgroundColor: "var(--bg-card)",
             borderColor: "var(--border-subtle)",
           }}
-          className="flex flex-col justify-between rounded-2xl border p-3.5 transition hover:opacity-95 sm:p-4"
+          className="flex min-w-0 flex-col justify-between rounded-2xl border p-2.5 transition hover:opacity-95 sm:p-4"
         >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <CalendarDays className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} />
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <CalendarDays className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" style={{ color: "var(--accent)" }} />
               <span
                 style={{ color: "var(--text-muted)" }}
-                className="text-xs font-medium"
+                className="truncate text-[11px] font-medium sm:text-xs"
               >
                 Tanggal Hijriah
               </span>
@@ -217,23 +219,34 @@ export default function PrayerProgressBanner() {
                   backgroundColor: "var(--bg-surface)",
                   color: "var(--accent)",
                 }}
-                className="rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                className="hidden shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold sm:inline-block"
               >
                 {hijri.sunnahNotes[0]}
               </span>
             )}
           </div>
 
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 sm:block">
+          <div className="mt-1.5 sm:mt-2">
             <p
               style={{ color: "var(--text-primary)" }}
-              className="text-sm font-bold sm:text-base"
+              className="truncate text-xs font-bold sm:text-base"
             >
               {hijri.formatted}
             </p>
-            <p style={{ color: "var(--text-muted)" }} className="text-xs sm:mt-0.5">
+            <p
+              style={{ color: "var(--text-muted)" }}
+              className="mt-0.5 truncate text-[10px] sm:text-xs"
+            >
               {hijri.gregorianFormatted}
             </p>
+            {hijri.sunnahNotes[0] && (
+              <p
+                style={{ color: "var(--accent)" }}
+                className="mt-1 truncate text-[10px] font-semibold sm:hidden"
+              >
+                {hijri.sunnahNotes[0]}
+              </p>
+            )}
           </div>
         </Link>
       )}
