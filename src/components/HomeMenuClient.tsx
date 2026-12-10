@@ -1,7 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { BookMarked, BookOpen, Clock, Compass, HandHeart, Heart, Settings } from "lucide-react";
+import {
+  BookMarked,
+  BookOpen,
+  Clock,
+  Compass,
+  GraduationCap,
+  HandHeart,
+  Heart,
+  Settings,
+  Sun,
+} from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import ThemeSwitcher from "./ThemeSwitcher";
 
@@ -25,6 +35,20 @@ const MENU_ITEMS = [
     title: "Doa-Doa Harian",
     description: "Kumpulan doa harian beserta arti dan dalilnya.",
     icon: HandHeart,
+    ready: true,
+  },
+  {
+    href: "/dzikir",
+    title: "Dzikir Pagi & Petang",
+    description: "Bacaan dzikir pagi dan petang lengkap dengan penghitung tasbih.",
+    icon: Sun,
+    ready: true,
+  },
+  {
+    href: "/tajwid",
+    title: "Panduan Tajwid",
+    description: "Hukum Idgham, Nun Mati, Mim Mati, Qalqalah, dan Mad beserta contoh.",
+    icon: GraduationCap,
     ready: true,
   },
   {

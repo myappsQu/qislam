@@ -5,6 +5,8 @@ const APP_SHELL = [
   "/icon-192x192.png",
   "/icon-512x512.png",
   "/doa",
+  "/dzikir",
+  "/tajwid",
   "/jadwal-sholat",
   "/kiblat",
   "/yasin-tahlil",
