@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   decreaseFontScale,
   increaseFontScale,
+  resetFontScale,
   setViewMode,
 } from "@/store/readerSlice";
 import ThemeSwitcher from "./ThemeSwitcher";
@@ -154,6 +155,17 @@ export default function ReaderHeader({
               className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
             >
               A-
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch(resetFontScale())}
+              disabled={fontScale === "md"}
+              aria-label="Ukuran teks Arab default"
+              title="Kembalikan ke ukuran default"
+              style={{ color: "var(--text-muted)" }}
+              className="rounded-md px-1.5 py-1 text-[11px] font-medium disabled:opacity-35"
+            >
+              Default
             </button>
             <button
               type="button"

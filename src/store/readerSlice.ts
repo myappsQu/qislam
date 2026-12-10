@@ -80,6 +80,9 @@ const readerSlice = createSlice({
         state.fontScale = FONT_ORDER[idx - 1];
       }
     },
+    resetFontScale(state) {
+      state.fontScale = "md";
+    },
     toggleLatin(state) {
       state.showLatin = !state.showLatin;
     },
@@ -143,6 +146,7 @@ export const {
   setFontScale,
   increaseFontScale,
   decreaseFontScale,
+  resetFontScale,
   toggleLatin,
   toggleTranslation,
   setQari,

@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, List } from "lucide-react";
 import { QARI_NAMES, type QariCode } from "@/lib/equran";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
+  resetFontScale,
   setAyatsPerPage,
   setFontScale,
   setQari,
@@ -193,6 +194,16 @@ export default function PengaturanClient() {
                   {size}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => dispatch(resetFontScale())}
+                disabled={fontScale === "md"}
+                aria-label="Kembalikan ukuran font default"
+                style={{ color: "var(--text-muted)" }}
+                className="rounded-md px-2 py-1 text-xs font-medium disabled:opacity-35"
+              >
+                Default
+              </button>
             </div>
           </div>
 
