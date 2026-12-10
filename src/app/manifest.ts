@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Al-Qur'an Digital",
-    short_name: "Al-Qur'an",
+    id: "/",
+    name: "QIslam - Al-Qur'an Digital",
+    short_name: "QIslam",
     description:
       "Aplikasi Al-Qur'an Digital dengan teks Arab, latin, terjemahan Kemenag RI, dan murottal.",
     start_url: "/",
