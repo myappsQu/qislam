@@ -219,6 +219,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
   }, [pageData]);
 
   const currentJuz = pageData?.juz ?? 1;
+  const ContentWrapper = embedded ? "div" : "main";
 
   return (
     <div className={embedded ? undefined : "min-h-screen"}>
@@ -246,7 +247,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
         </header>
       )}
 
-      <main
+      <ContentWrapper
         className={
           embedded
             ? "w-full space-y-4"
@@ -571,7 +572,9 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                         {group.surahName}
                       </p>
                       <p style={{ color: "var(--text-muted)" }} className="text-xs">
-                        QS. {group.englishName}
+                        QS.{" "}
+                        {SURAH_START_PAGES.find((s) => s.nomor === group.surahNumber)?.nama ??
+                          group.englishName}
                       </p>
                       {group.surahNumber !== 1 && group.surahNumber !== 9 && (
                         <p
@@ -688,7 +691,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-      </main>
+      </ContentWrapper>
     </div>
   );
 }

@@ -53,14 +53,14 @@ export default function FloatingAudioPlayer({
   };
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-30 w-[calc(100%-2rem)] max-w-[760px] -translate-x-1/2">
+    <div className="fixed bottom-3 left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-[760px] -translate-x-1/2 sm:bottom-4">
       <div
         style={{
           backgroundColor: "var(--bg-card)",
           borderColor: "var(--border-subtle)",
           color: "var(--text-primary)",
         }}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-lg"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3 py-2 shadow-lg sm:gap-3 sm:px-4 sm:py-2.5"
       >
         <div className="flex items-center gap-2">
           <button
@@ -123,7 +123,7 @@ export default function FloatingAudioPlayer({
           <select
             value={qari}
             onChange={(e) => onChangeQari(e.target.value as QariCode)}
-            className="bg-transparent text-xs font-medium focus:outline-none"
+            className="max-w-[135px] truncate bg-transparent text-xs font-medium focus:outline-none sm:max-w-none"
           >
             {(Object.entries(QARI_NAMES) as [QariCode, string][]).map(([code, name]) => (
               <option

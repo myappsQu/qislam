@@ -183,7 +183,7 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-[800px] overflow-x-hidden break-words px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6">
           <div className="flex items-center gap-2">
             <HandHeart style={{ color: "var(--accent)" }} className="h-5 w-5" />

@@ -174,8 +174,8 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
           }}
           className="mb-6 rounded-2xl border p-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
               <p
                 style={{ color: "var(--accent)" }}
                 className="text-xs font-semibold uppercase tracking-widest"

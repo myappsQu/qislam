@@ -96,6 +96,7 @@ export default function PengaturanClient() {
               <button
                 type="button"
                 onClick={() => dispatch(setViewMode("book"))}
+                aria-pressed={viewMode === "book"}
                 style={
                   viewMode === "book"
                     ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
@@ -109,6 +110,7 @@ export default function PengaturanClient() {
               <button
                 type="button"
                 onClick={() => dispatch(setViewMode("list"))}
+                aria-pressed={viewMode === "list"}
                 style={
                   viewMode === "list"
                     ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
@@ -223,6 +225,7 @@ export default function PengaturanClient() {
               <button
                 type="button"
                 onClick={() => dispatch(toggleLatin())}
+                aria-pressed={showLatin}
                 style={
                   showLatin
                     ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
@@ -235,6 +238,7 @@ export default function PengaturanClient() {
               <button
                 type="button"
                 onClick={() => dispatch(toggleTranslation())}
+                aria-pressed={showTranslation}
                 style={
                   showTranslation
                     ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
