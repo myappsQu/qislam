@@ -22,11 +22,19 @@ import PrayerProgressBanner from "./PrayerProgressBanner";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 const MENU_ITEMS = [
+  // 1. Al-Qur'an & Bacaan
   {
     href: "/surat",
     title: "Baca Al-Qur'an",
     description: "114 surat & tampilan Mushaf 604 halaman (murojaah) lengkap dengan audio.",
     icon: BookOpen,
+    ready: true,
+  },
+  {
+    href: "/bookmark",
+    title: "Bookmark",
+    description: "Kumpulan ayat favorit yang Anda simpan.",
+    icon: Heart,
     ready: true,
   },
   {
@@ -36,6 +44,36 @@ const MENU_ITEMS = [
     icon: BookMarked,
     ready: true,
   },
+  {
+    href: "/tajwid",
+    title: "Panduan Tajwid",
+    description: "Hukum Idgham, Nun Mati, Mim Mati, Qalqalah, dan Mad beserta contoh.",
+    icon: GraduationCap,
+    ready: true,
+  },
+  // 2. Sholat & Kiblat
+  {
+    href: "/jadwal-sholat",
+    title: "Jadwal Sholat",
+    description: "Jadwal waktu sholat harian & bulanan sesuai wilayah Anda.",
+    icon: Clock,
+    ready: true,
+  },
+  {
+    href: "/kiblat",
+    title: "Arah Kiblat",
+    description: "Penunjuk arah kiblat berdasarkan lokasi perangkat.",
+    icon: Compass,
+    ready: true,
+  },
+  {
+    href: "/tuntunan-sholat",
+    title: "Tuntunan Sholat",
+    description: "Wudhu, niat 5 waktu, bacaan gerakan sholat, dan dzikir.",
+    icon: ListChecks,
+    ready: true,
+  },
+  // 3. Doa & Dzikir
   {
     href: "/doa",
     title: "Doa-Doa Harian",
@@ -48,34 +86,6 @@ const MENU_ITEMS = [
     title: "Dzikir Pagi & Petang",
     description: "Bacaan dzikir pagi dan petang lengkap dengan penghitung tasbih.",
     icon: Sun,
-    ready: true,
-  },
-  {
-    href: "/tajwid",
-    title: "Panduan Tajwid",
-    description: "Hukum Idgham, Nun Mati, Mim Mati, Qalqalah, dan Mad beserta contoh.",
-    icon: GraduationCap,
-    ready: true,
-  },
-  {
-    href: "/jadwal-sholat",
-    title: "Jadwal Sholat",
-    description: "Jadwal waktu sholat harian & bulanan sesuai wilayah Anda.",
-    icon: Clock,
-    ready: true,
-  },
-  {
-    href: "/tuntunan-sholat",
-    title: "Tuntunan Sholat",
-    description: "Wudhu, niat 5 waktu, bacaan gerakan sholat, dan dzikir.",
-    icon: ListChecks,
-    ready: true,
-  },
-  {
-    href: "/kiblat",
-    title: "Arah Kiblat",
-    description: "Penunjuk arah kiblat berdasarkan lokasi perangkat.",
-    icon: Compass,
     ready: true,
   },
   {
@@ -92,6 +102,7 @@ const MENU_ITEMS = [
     icon: Sparkles,
     ready: true,
   },
+  // 4. Alat Bantu & Pengaturan
   {
     href: "/kalender",
     title: "Kalender Hijriah",
@@ -104,13 +115,6 @@ const MENU_ITEMS = [
     title: "Kalkulator Zakat",
     description: "Hitung Zakat Penghasilan, Maal, dan Fitrah.",
     icon: Calculator,
-    ready: true,
-  },
-  {
-    href: "/bookmark",
-    title: "Bookmark",
-    description: "Kumpulan ayat favorit yang Anda simpan.",
-    icon: Heart,
     ready: true,
   },
   {
