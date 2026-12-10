@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, BookOpen, List } from "lucide-react";
+import { ArrowLeft, BookOpen, Lightbulb, List } from "lucide-react";
 import { QARI_NAMES, type QariCode } from "@/lib/equran";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -10,6 +10,7 @@ import {
   setFontScale,
   setQari,
   setViewMode,
+  toggleKeepScreenOn,
   toggleLatin,
   toggleTranslation,
   type FontScale,
@@ -18,9 +19,8 @@ import ThemeSwitcher from "./ThemeSwitcher";
 
 export default function PengaturanClient() {
   const dispatch = useAppDispatch();
-  const { viewMode, fontScale, showLatin, showTranslation, qari, ayatsPerPage } = useAppSelector(
-    (state) => state.reader
-  );
+  const { viewMode, fontScale, showLatin, showTranslation, qari, ayatsPerPage, keepScreenOn } =
+    useAppSelector((state) => state.reader);
 
   return (
     <div className="min-h-screen">
@@ -284,6 +284,34 @@ export default function PengaturanClient() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div
+            style={{ borderColor: "var(--border-subtle)" }}
+            className="flex flex-wrap items-center justify-between gap-4 p-5"
+          >
+            <div>
+              <p style={{ color: "var(--text-primary)" }} className="text-sm font-semibold">
+                Layar Tetap Menyala Saat Membaca
+              </p>
+              <p style={{ color: "var(--text-muted)" }} className="text-xs">
+                Cegah layar HP meredup atau terkunci otomatis saat membaca Al-Qur&apos;an, Mushaf, dan Yasin.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => dispatch(toggleKeepScreenOn())}
+              aria-pressed={keepScreenOn}
+              style={
+                keepScreenOn
+                  ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                  : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium"
+            >
+              <Lightbulb className="h-3.5 w-3.5" />
+              <span>{keepScreenOn ? "Aktif" : "Nonaktif"}</span>
+            </button>
           </div>
         </div>
       </main>

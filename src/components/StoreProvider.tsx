@@ -46,6 +46,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
         showTajweed,
         qari,
         ayatsPerPage,
+        keepScreenOn,
         lastRead,
         bookmarks,
       } = store.getState().reader;
@@ -64,6 +65,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
             showTajweed,
             qari,
             ayatsPerPage,
+            keepScreenOn,
           })
         );
       } catch {

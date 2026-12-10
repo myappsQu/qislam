@@ -7,6 +7,7 @@ import type { Ayat, QariCode, SuratDetail } from "@/lib/equran";
 import { getSurahTajweed } from "@/lib/tajweed-parser";
 import { TAHLIL_ITEMS } from "@/data/tahlil";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   decreaseFontScale,
@@ -39,8 +40,18 @@ interface YasinTahlilClientProps {
 
 export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
   const dispatch = useAppDispatch();
-  const { fontScale, showLatin, showTranslation, showTajweed, qari, lastRead, bookmarks } =
-    useAppSelector((state) => state.reader);
+  const {
+    fontScale,
+    showLatin,
+    showTranslation,
+    showTajweed,
+    qari,
+    keepScreenOn,
+    lastRead,
+    bookmarks,
+  } = useAppSelector((state) => state.reader);
+
+  useWakeLock(keepScreenOn);
 
   const [activeTab, setActiveTab] = useState<"yasin" | "tahlil">("yasin");
   const [tajweedMap, setTajweedMap] = useState<Record<number, string> | undefined>(undefined);

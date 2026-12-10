@@ -11,6 +11,8 @@ import readerReducer, {
   setQari,
   setTheme,
   setViewMode,
+  toggleKeepScreenOn,
+  setKeepScreenOn,
   toggleLatin,
   toggleTranslation,
   type ReaderState,
@@ -48,6 +50,7 @@ describe("src/store/readerSlice.ts", () => {
       showTajweed: false,
       qari: "05",
       ayatsPerPage: 5,
+      keepScreenOn: true,
       lastRead: null,
       bookmarks: [],
     });
@@ -71,6 +74,10 @@ describe("src/store/readerSlice.ts", () => {
 
     store.dispatch(toggleLatin());
     store.dispatch(toggleTranslation());
+    store.dispatch(toggleKeepScreenOn());
+    expect(store.getState().reader.keepScreenOn).toBe(false);
+    store.dispatch(setKeepScreenOn(true));
+    expect(store.getState().reader.keepScreenOn).toBe(true);
     store.dispatch(setQari("03"));
     store.dispatch(setQari("99" as never)); // invalid qari ignored
     store.dispatch(
@@ -126,6 +133,7 @@ describe("src/store/readerSlice.ts", () => {
         showTranslation: false,
         qari: "02",
         ayatsPerPage: 10,
+        keepScreenOn: false,
         lastRead: {
           suratNomor: 18,
           suratNamaLatin: "Al-Kahfi",
@@ -144,6 +152,7 @@ describe("src/store/readerSlice.ts", () => {
       showTajweed: false,
       qari: "02",
       ayatsPerPage: 10,
+      keepScreenOn: false,
       lastRead: {
         suratNomor: 18,
         suratNamaLatin: "Al-Kahfi",
@@ -164,6 +173,7 @@ describe("src/store/readerSlice.ts", () => {
         showTranslation: 0,
         qari: "99",
         ayatsPerPage: 0,
+        keepScreenOn: "yes",
         lastRead: {
           suratNomor: 0,
           suratNamaLatin: "",
@@ -182,6 +192,7 @@ describe("src/store/readerSlice.ts", () => {
       showTajweed: false,
       qari: "05",
       ayatsPerPage: 5,
+      keepScreenOn: true,
       lastRead: null,
       bookmarks: [],
     });

@@ -60,10 +60,10 @@ export default function AyatCard({
         isBookmarked || isMarked ? "border-l-4 pl-3 sm:pl-4 rounded-r-xl" : ""
       } ${isPlaying && !isBookmarked && !isMarked ? "rounded-xl px-3 -mx-3" : ""}`}
     >
-      <div className="mb-5 flex items-center justify-between gap-2">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <AyahNumberFrame number={ayat.nomorAyat} />
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={onTogglePlay}
@@ -73,7 +73,7 @@ export default function AyatCard({
                 ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
                 : { color: "var(--text-muted)" }
             }
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition hover:opacity-80 sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             <span>{isPlaying ? "Jeda" : "Putar"}</span>
@@ -93,16 +93,14 @@ export default function AyatCard({
                 ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
                 : { color: "var(--text-muted)" }
             }
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition hover:opacity-80 sm:px-2.5 sm:py-1.5 sm:text-xs"
           >
             {isMarked ? (
               <BookmarkCheck className="h-3.5 w-3.5" />
             ) : (
               <Bookmark className="h-3.5 w-3.5" />
             )}
-            <span className="hidden sm:inline">
-              {isMarked ? "Terakhir Dibaca" : "Tandai"}
-            </span>
+            <span>{isMarked ? "Terakhir" : "Tandai"}</span>
           </button>
 
           {onToggleBookmark && (
@@ -120,14 +118,12 @@ export default function AyatCard({
                   ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
                   : { color: "var(--text-muted)" }
               }
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80"
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition hover:opacity-80 sm:px-2.5 sm:py-1.5 sm:text-xs"
             >
               <Heart
                 className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`}
               />
-              <span className="hidden sm:inline">
-                {isBookmarked ? "Tersimpan" : "Bookmark"}
-              </span>
+              <span>{isBookmarked ? "Tersimpan" : "Simpan"}</span>
             </button>
           )}
         </div>

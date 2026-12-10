@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
+  Lightbulb,
   RefreshCw,
   Search,
 } from "lucide-react";
@@ -24,11 +25,13 @@ import {
   type MushafPageData,
 } from "@/lib/mushaf";
 import { TAJWEED_RULE_META, parseTajweedText } from "@/lib/tajweed-parser";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   decreaseFontScale,
   increaseFontScale,
   resetFontScale,
+  toggleKeepScreenOn,
   toggleTajweed,
   type FontScale,
 } from "@/store/readerSlice";
@@ -88,7 +91,9 @@ interface MushafClientProps {
 
 export default function MushafClient({ embedded = false }: MushafClientProps) {
   const dispatch = useAppDispatch();
-  const { fontScale, showTajweed } = useAppSelector((state) => state.reader);
+  const { fontScale, showTajweed, keepScreenOn } = useAppSelector((state) => state.reader);
+
+  useWakeLock(keepScreenOn);
 
   const [requestedPage, setRequestedPage] = useState<number | null>(null);
   const [pageData, setPageData] = useState<MushafPageData | null>(null);
@@ -423,6 +428,25 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                 className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
               >
                 Warna Tajwid
+              </button>
+
+              <button
+                type="button"
+                onClick={() => dispatch(toggleKeepScreenOn())}
+                aria-pressed={keepScreenOn}
+                title="Cegah layar redup otomatis saat membaca"
+                style={
+                  keepScreenOn
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : {
+                        backgroundColor: "var(--bg-surface)",
+                        color: "var(--text-muted)",
+                      }
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
+              >
+                <Lightbulb className="h-3.5 w-3.5" />
+                <span>Layar Nyala</span>
               </button>
             </div>
 

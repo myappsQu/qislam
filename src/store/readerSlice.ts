@@ -59,6 +59,7 @@ export interface ReaderState {
   showTajweed: boolean;
   qari: QariCode;
   ayatsPerPage: number;
+  keepScreenOn: boolean;
   lastRead: LastRead | null;
   bookmarks: BookmarkItem[];
 }
@@ -72,6 +73,7 @@ const initialState: ReaderState = {
   showTajweed: false,
   qari: "05",
   ayatsPerPage: 5,
+  keepScreenOn: true,
   lastRead: null,
   bookmarks: [],
 };
@@ -122,6 +124,12 @@ const readerSlice = createSlice({
       if (isValidAyatsPerPage(action.payload)) {
         state.ayatsPerPage = action.payload;
       }
+    },
+    toggleKeepScreenOn(state) {
+      state.keepScreenOn = !state.keepScreenOn;
+    },
+    setKeepScreenOn(state, action: PayloadAction<boolean>) {
+      state.keepScreenOn = action.payload;
     },
     setLastRead(state, action: PayloadAction<Omit<LastRead, "updatedAt"> | null>) {
       state.lastRead = action.payload
@@ -181,6 +189,9 @@ const readerSlice = createSlice({
       if (isValidAyatsPerPage(payload.ayatsPerPage)) {
         state.ayatsPerPage = payload.ayatsPerPage;
       }
+      if (typeof payload.keepScreenOn === "boolean") {
+        state.keepScreenOn = payload.keepScreenOn;
+      }
       if (payload.lastRead === null) {
         state.lastRead = null;
       } else if (isValidLastRead(payload.lastRead)) {
@@ -205,6 +216,8 @@ export const {
   toggleTajweed,
   setQari,
   setAyatsPerPage,
+  toggleKeepScreenOn,
+  setKeepScreenOn,
   setLastRead,
   toggleBookmark,
   removeBookmark,

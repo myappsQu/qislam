@@ -7,6 +7,7 @@ import { getTafsirById, type Ayat, type QariCode, type SuratDetail, type SuratSu
 import { findPageIndexForAyat, paginateAyats } from "@/lib/pagination";
 import { getSurahTajweed } from "@/lib/tajweed-parser";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   setLastRead,
@@ -44,9 +45,12 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
     showTajweed,
     qari,
     ayatsPerPage,
+    keepScreenOn,
     lastRead,
     bookmarks,
   } = useAppSelector((state) => state.reader);
+
+  useWakeLock(keepScreenOn);
 
   const [tajweedMap, setTajweedMap] = useState<Record<number, string> | undefined>(undefined);
   const [showTafsir, setShowTafsir] = useState(false);
