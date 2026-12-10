@@ -268,7 +268,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             type="search"
             value={surahQuery}
             onChange={(e) => setSurahQuery(e.target.value)}
-            placeholder="Cari surat untuk lompat ke halamannya (mis. Yasin, Al-Mulk, 36)..."
+            placeholder="Cari surat (mis. Yasin, Al-Mulk, 36)..."
             aria-label="Cari nama surat di Mushaf"
             style={{
               backgroundColor: "var(--bg-card)",
@@ -660,7 +660,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
           </div>
         )}
 
-        <div className="mt-5 flex items-center justify-between gap-3">
+        <div className="mt-5 flex items-center justify-between gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => goToPage(activePage - 1)}
@@ -670,13 +670,16 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
               borderColor: "var(--border-subtle)",
               color: "var(--text-primary)",
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:py-2.5"
           >
             <ChevronLeft className="h-4 w-4" />
             <span>Hal Sebelumnya</span>
           </button>
 
-          <span style={{ color: "var(--text-muted)" }} className="text-xs font-medium">
+          <span
+            style={{ color: "var(--text-muted)" }}
+            className="shrink-0 whitespace-nowrap text-xs font-medium"
+          >
             {activePage} / {TOTAL_MUSHAF_PAGES}
           </span>
 
@@ -689,7 +692,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
               borderColor: "var(--border-subtle)",
               color: "var(--text-primary)",
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1.5 sm:px-4 sm:py-2.5"
           >
             <span>Hal Berikutnya</span>
             <ChevronRight className="h-4 w-4" />

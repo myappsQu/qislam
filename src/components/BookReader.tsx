@@ -147,7 +147,7 @@ export default function BookReader({
       </div>
 
       {pages.length > 1 && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={() => onPageChange(safePageIndex - 1)}
@@ -157,7 +157,7 @@ export default function BookReader({
               borderColor: "var(--border-subtle)",
               color: "var(--text-primary)",
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1.5 sm:px-3.5"
           >
             <ChevronLeft className="h-4 w-4" />
             <span>Sebelumnya</span>
@@ -172,7 +172,7 @@ export default function BookReader({
               borderColor: "var(--border-subtle)",
               color: "var(--text-primary)",
             }}
-            className="rounded-xl border px-3 py-2 text-xs font-medium focus:outline-none"
+            className="min-w-0 truncate rounded-xl border px-2 py-2 text-xs font-medium focus:outline-none sm:px-3"
           >
             {pages.map((page, idx) => (
               <option key={idx} value={idx}>
@@ -190,7 +190,7 @@ export default function BookReader({
               borderColor: "var(--border-subtle)",
               color: "var(--text-primary)",
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:gap-1.5 sm:px-3.5"
           >
             <span>Berikutnya</span>
             <ChevronRight className="h-4 w-4" />

@@ -116,14 +116,14 @@ export default function FloatingAudioPlayer({
             borderColor: "var(--border-subtle)",
             color: "var(--text-primary)",
           }}
-          className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs"
+          className="flex w-full items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs sm:w-auto"
         >
-          <Volume2 className="h-3.5 w-3.5" style={{ color: "var(--accent)" }} />
+          <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--accent)" }} />
           <span className="sr-only">Pilih Qari</span>
           <select
             value={qari}
             onChange={(e) => onChangeQari(e.target.value as QariCode)}
-            className="max-w-[135px] truncate bg-transparent text-xs font-medium focus:outline-none sm:max-w-none"
+            className="w-full min-w-0 bg-transparent pr-1 text-xs font-medium focus:outline-none sm:w-auto"
           >
             {(Object.entries(QARI_NAMES) as [QariCode, string][]).map(([code, name]) => (
               <option
