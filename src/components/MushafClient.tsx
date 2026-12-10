@@ -36,10 +36,10 @@ import TajweedLegend from "./TajweedLegend";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 const ARABIC_SIZE_CLASS: Record<FontScale, string> = {
-  sm: "text-2xl leading-[2.45]",
-  md: "text-3xl leading-[2.55]",
-  lg: "text-4xl leading-[2.65]",
-  xl: "text-5xl leading-[2.75]",
+  sm: "text-xl sm:text-2xl",
+  md: "text-2xl sm:text-3xl",
+  lg: "text-3xl sm:text-4xl",
+  xl: "text-4xl sm:text-5xl",
 };
 
 const SWIPE_THRESHOLD_PX = 45;
@@ -560,7 +560,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                         backgroundColor: "var(--bg-surface)",
                         borderColor: "var(--border-subtle)",
                       }}
-                      className="mb-4 rounded-xl border px-4 py-3 text-center"
+                      className="mb-6 rounded-xl border px-4 py-4 text-center"
                     >
                       <p
                         dir="rtl"
@@ -589,8 +589,12 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                   <div
                     dir="rtl"
                     lang="ar"
-                    style={{ color: "var(--text-primary)" }}
-                    className={`font-arabic text-justify ${ARABIC_SIZE_CLASS[fontScale]}`}
+                    style={{
+                      color: "var(--text-primary)",
+                      lineHeight: 2.75,
+                      wordSpacing: "0.08em",
+                    }}
+                    className={`font-arabic text-right sm:text-justify ${ARABIC_SIZE_CLASS[fontScale]}`}
                   >
                     {group.ayahs.map((ayah) => {
                       const cleanText = showTajweed
