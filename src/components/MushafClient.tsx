@@ -80,7 +80,11 @@ function stripLeadingBismillah(text: string, surahNumber: number, ayahNumber: nu
   return text;
 }
 
-export default function MushafClient() {
+interface MushafClientProps {
+  embedded?: boolean;
+}
+
+export default function MushafClient({ embedded = false }: MushafClientProps) {
   const dispatch = useAppDispatch();
   const { fontScale, showTajweed } = useAppSelector((state) => state.reader);
 
@@ -206,70 +210,158 @@ export default function MushafClient() {
   const currentJuz = pageData?.juz ?? 1;
 
   return (
-    <div className="min-h-screen">
-      <header
-        style={{
-          backgroundColor: "var(--bg-page)",
-          borderColor: "var(--border-subtle)",
-        }}
-        className="sticky top-0 z-30 border-b"
+    <div className={embedded ? undefined : "min-h-screen"}>
+      {!embedded && (
+        <header
+          style={{
+            backgroundColor: "var(--bg-page)",
+            borderColor: "var(--border-subtle)",
+          }}
+          className="sticky top-0 z-30 border-b"
+        >
+          <div className="mx-auto flex max-w-[800px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/"
+                style={{ color: "var(--text-primary)" }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Menu</span>
+              </Link>
+            </div>
+            <ThemeSwitcher />
+          </div>
+        </header>
+      )}
+
+      <main
+        className={
+          embedded
+            ? "w-full space-y-4"
+            : "mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 sm:py-8"
+        }
       >
-        <div className="mx-auto flex max-w-[800px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/"
-              style={{ color: "var(--text-primary)" }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>Menu</span>
-            </Link>
+        <section
+          style={{
+            backgroundColor: "var(--bg-card)",
+            borderColor: "var(--border-subtle)",
+          }}
+          className="mb-4 space-y-3 rounded-2xl border p-4 sm:px-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p
+                style={{ color: "var(--accent)" }}
+                className="text-xs font-semibold uppercase tracking-widest"
+              >
+                Mushaf Madinah • Murojaah
+              </p>
+              <h2 style={{ color: "var(--text-primary)" }} className="mt-0.5 text-lg font-bold">
+                Halaman {activePage} dari {TOTAL_MUSHAF_PAGES}{" "}
+                <span style={{ color: "var(--text-muted)" }} className="text-sm font-normal">
+                  • Juz {currentJuz}
+                </span>
+              </h2>
+            </div>
 
-            <select
-              aria-label="Pilih Juz"
-              value={currentJuz}
-              onChange={(e) => {
-                const selected = JUZ_START_PAGES.find(
-                  (j) => j.juz === Number(e.target.value)
-                );
-                if (selected) goToPage(selected.page);
-              }}
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                borderColor: "var(--border-subtle)",
-                color: "var(--text-primary)",
-              }}
-              className="rounded-lg border px-2 py-1 text-xs font-medium focus:outline-none"
-            >
-              {JUZ_START_PAGES.map((j) => (
-                <option key={j.juz} value={j.juz} className="text-stone-900">
-                  Juz {j.juz} (Hal {j.page})
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Pilih Halaman Mushaf"
-              value={activePage}
-              onChange={(e) => goToPage(Number(e.target.value))}
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                borderColor: "var(--border-subtle)",
-                color: "var(--text-primary)",
-              }}
-              className="rounded-lg border px-2 py-1 text-xs font-medium focus:outline-none"
-            >
-              {Array.from({ length: TOTAL_MUSHAF_PAGES }, (_, idx) => idx + 1).map(
-                (p) => (
-                  <option key={p} value={p} className="text-stone-900">
-                    Hal {p}
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Pilih Juz"
+                value={currentJuz}
+                onChange={(e) => {
+                  const selected = JUZ_START_PAGES.find(
+                    (j) => j.juz === Number(e.target.value)
+                  );
+                  if (selected) goToPage(selected.page);
+                }}
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)",
+                }}
+                className="rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none"
+              >
+                {JUZ_START_PAGES.map((j) => (
+                  <option key={j.juz} value={j.juz} className="text-stone-900">
+                    Juz {j.juz} (Hal {j.page})
                   </option>
-                )
-              )}
-            </select>
+                ))}
+              </select>
+
+              <select
+                aria-label="Pilih Halaman Mushaf"
+                value={activePage}
+                onChange={(e) => goToPage(Number(e.target.value))}
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)",
+                }}
+                className="rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none"
+              >
+                {Array.from({ length: TOTAL_MUSHAF_PAGES }, (_, idx) => idx + 1).map(
+                  (p) => (
+                    <option key={p} value={p} className="text-stone-900">
+                      Hal {p}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            style={{ borderColor: "var(--border-subtle)" }}
+            className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMemorizeMode((prev) => !prev);
+                  setRevealedAyahs(new Set());
+                }}
+                aria-pressed={isMemorizeMode}
+                style={
+                  isMemorizeMode
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : {
+                        backgroundColor: "var(--bg-surface)",
+                        color: "var(--text-primary)",
+                      }
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
+              >
+                {isMemorizeMode ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
+                <span>Uji Hafalan</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLoading(true);
+                  dispatch(toggleTajweed());
+                }}
+                aria-pressed={showTajweed}
+                style={
+                  showTajweed
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : {
+                        backgroundColor: "var(--bg-surface)",
+                        color: "var(--text-muted)",
+                      }
+                }
+                className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+              >
+                Warna Tajwid
+              </button>
+            </div>
+
             <div
               style={{
                 backgroundColor: "var(--bg-surface)",
@@ -310,80 +402,6 @@ export default function MushafClient() {
                 A+
               </button>
             </div>
-
-            <ThemeSwitcher />
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 sm:py-8">
-        <section
-          style={{
-            backgroundColor: "var(--bg-card)",
-            borderColor: "var(--border-subtle)",
-          }}
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:px-6"
-        >
-          <div>
-            <p
-              style={{ color: "var(--accent)" }}
-              className="text-xs font-semibold uppercase tracking-widest"
-            >
-              Mushaf Madinah • Murojaah
-            </p>
-            <h1 style={{ color: "var(--text-primary)" }} className="mt-0.5 text-lg font-bold">
-              Halaman {activePage} dari {TOTAL_MUSHAF_PAGES}{" "}
-              <span style={{ color: "var(--text-muted)" }} className="text-sm font-normal">
-                • Juz {currentJuz}
-              </span>
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIsMemorizeMode((prev) => !prev);
-                setRevealedAyahs(new Set());
-              }}
-              aria-pressed={isMemorizeMode}
-              style={
-                isMemorizeMode
-                  ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
-                  : {
-                      backgroundColor: "var(--bg-surface)",
-                      color: "var(--text-primary)",
-                    }
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
-            >
-              {isMemorizeMode ? (
-                <EyeOff className="h-3.5 w-3.5" />
-              ) : (
-                <Eye className="h-3.5 w-3.5" />
-              )}
-              <span>Uji Hafalan</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsLoading(true);
-                dispatch(toggleTajweed());
-              }}
-              aria-pressed={showTajweed}
-              style={
-                showTajweed
-                  ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
-                  : {
-                      backgroundColor: "var(--bg-surface)",
-                      color: "var(--text-muted)",
-                    }
-              }
-              className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
-            >
-              Warna Tajwid
-            </button>
           </div>
         </section>
 

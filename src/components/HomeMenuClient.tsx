@@ -20,15 +20,8 @@ const MENU_ITEMS = [
   {
     href: "/surat",
     title: "Baca Al-Qur'an",
-    description: "114 surat lengkap dengan Arab, latin, terjemahan, dan murottal.",
+    description: "114 surat & tampilan Mushaf 604 halaman (murojaah) lengkap dengan audio.",
     icon: BookOpen,
-    ready: true,
-  },
-  {
-    href: "/mushaf",
-    title: "Mushaf 604 Halaman",
-    description: "Tampilan per halaman & Juz untuk murojaah hafidz + uji hafalan.",
-    icon: BookMarked,
     ready: true,
   },
   {
