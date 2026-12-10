@@ -594,8 +594,8 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                     lang="ar"
                     style={{
                       color: "var(--text-primary)",
-                      lineHeight: 3.15,
-                      wordSpacing: "0.14em",
+                      lineHeight: 2.85,
+                      wordSpacing: "0.1em",
                     }}
                     className={`font-arabic pt-1 text-right sm:text-justify ${ARABIC_SIZE_CLASS[fontScale]}`}
                   >
