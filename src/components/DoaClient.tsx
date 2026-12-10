@@ -6,6 +6,8 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   HandHeart,
   RotateCcw,
@@ -31,6 +33,8 @@ const ARABIC_SIZE_CLASS: Record<FontScale, string> = {
   xl: "text-5xl leading-[2.6]",
 };
 
+const DOAS_PER_PAGE = 10;
+
 interface DoaClientProps {
   initialDoas?: DoaItem[];
   initialError?: string | null;
@@ -49,6 +53,7 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
   const [selectedGrup, setSelectedGrup] = useState("semua");
   const [selectedTag, setSelectedTag] = useState("");
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const requestSeqRef = useRef(0);
@@ -129,6 +134,13 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
     [doas, query, selectedGrup, selectedTag]
   );
 
+  const totalPages = Math.max(1, Math.ceil(filteredDoas.length / DOAS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedDoas = useMemo(() => {
+    const start = (safePage - 1) * DOAS_PER_PAGE;
+    return filteredDoas.slice(start, start + DOAS_PER_PAGE);
+  }, [filteredDoas, safePage]);
+
   const hasActiveFilter =
     query.trim() !== "" || selectedGrup !== "semua" || selectedTag !== "";
 
@@ -136,10 +148,12 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
     setQuery("");
     setSelectedGrup("semua");
     setSelectedTag("");
+    setCurrentPage(1);
   };
 
   const handleToggleTag = (tag: string) => {
     setSelectedTag((prev) => (prev === tag ? "" : tag));
+    setCurrentPage(1);
   };
 
   const handleCopyDoa = async (doa: DoaItem) => {
@@ -202,7 +216,9 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
           </h1>
           <p style={{ color: "var(--text-muted)" }} className="mt-1 text-sm">
             {!isLoading && !error
-              ? `Menampilkan ${filteredDoas.length} dari ${doas.length} doa lengkap dengan teks Arab, latin, arti, dan keterangan.`
+              ? `Menampilkan ${paginatedDoas.length} dari ${filteredDoas.length} doa${
+                  totalPages > 1 ? ` (Hal ${safePage}/${totalPages})` : ""
+                }.`
               : "Kumpulan doa harian lengkap dengan teks Arab, transliterasi latin, terjemahan, dan dalil."}
           </p>
         </div>
@@ -284,7 +300,10 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
                 <input
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   placeholder="Cari doa (mis. tidur, makan, perjalanan)..."
                   aria-label="Cari doa"
                   style={{
@@ -299,7 +318,10 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
               <select
                 aria-label="Filter grup doa"
                 value={selectedGrup}
-                onChange={(e) => setSelectedGrup(e.target.value)}
+                onChange={(e) => {
+                  setSelectedGrup(e.target.value);
+                  setCurrentPage(1);
+                }}
                 style={{
                   backgroundColor: "var(--bg-card)",
                   borderColor: "var(--border-subtle)",
@@ -355,7 +377,10 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
                 )}
 
                 {tags.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter tag doa">
+                  <div
+                    className="flex items-center gap-1.5 overflow-x-auto pb-1"
+                    aria-label="Filter tag doa"
+                  >
                     {tags.map((tag) => {
                       const active = selectedTag === tag;
                       return (
@@ -377,7 +402,7 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
                                   borderColor: "var(--border-subtle)",
                                 }
                           }
-                          className="rounded-full border px-2.5 py-1 text-xs font-medium transition hover:opacity-90"
+                          className="shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition hover:opacity-90"
                         >
                           #{tag}
                         </button>
@@ -393,7 +418,7 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
                           color: "var(--accent)",
                           backgroundColor: "var(--bg-card)",
                         }}
-                        className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition hover:opacity-85"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold transition hover:opacity-85"
                       >
                         <RotateCcw className="h-3 w-3" />
                         <span>Reset Filter</span>
@@ -429,8 +454,9 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
                 </button>
               </div>
             ) : (
-              <div className="space-y-4">
-                {filteredDoas.map((doa) => {
+              <>
+                <div className="space-y-4">
+                  {paginatedDoas.map((doa) => {
                   const isCopied = copiedId === doa.id;
                   return (
                     <article
@@ -571,6 +597,53 @@ export default function DoaClient({ initialDoas, initialError }: DoaClientProps)
                   );
                 })}
               </div>
+              {totalPages > 1 && (
+                <div className="mt-5 flex items-center justify-between gap-2 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage((p) => Math.max(1, p - 1));
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    disabled={safePage <= 1}
+                    style={{
+                      backgroundColor: "var(--bg-card)",
+                      borderColor: "var(--border-subtle)",
+                      color: "var(--text-primary)",
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                    <span>Sebelumnya</span>
+                  </button>
+
+                  <span
+                    style={{ color: "var(--text-muted)" }}
+                    className="shrink-0 whitespace-nowrap text-xs font-medium"
+                  >
+                    Hal {safePage} / {totalPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage((p) => Math.min(totalPages, p + 1));
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    disabled={safePage >= totalPages}
+                    style={{
+                      backgroundColor: "var(--bg-card)",
+                      borderColor: "var(--border-subtle)",
+                      color: "var(--text-primary)",
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-medium transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:px-4"
+                  >
+                    <span>Berikutnya</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
         )}
