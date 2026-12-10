@@ -56,6 +56,10 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
   );
 
   const handleMarkLastRead = (ayatNomor: number) => {
+    if (markedAyat === ayatNomor) {
+      dispatch(setLastRead(null));
+      return;
+    }
     dispatch(
       setLastRead({
         suratNomor: yasin.nomor,

@@ -48,6 +48,18 @@ export function saveLastRead(item: Omit<LastRead, "updatedAt">): void {
   }
 }
 
+export function clearLastRead(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(LAST_READ_KEY);
+    cachedRaw = null;
+    cachedParsed = null;
+    window.dispatchEvent(new Event(LAST_READ_EVENT));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function getBookmarks(): BookmarkItem[] {
   if (typeof window === "undefined") return [];
   try {

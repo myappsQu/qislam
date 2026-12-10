@@ -132,6 +132,10 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
   }, [pendingHashAyat, markedAyat, pages, viewMode, ayatsPerPage, pageIndex]);
 
   const handleMarkLastRead = (ayatNomor: number) => {
+    if (markedAyat === ayatNomor) {
+      dispatch(setLastRead(null));
+      return;
+    }
     dispatch(
       setLastRead({
         suratNomor: surat.nomor,

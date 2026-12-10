@@ -37,14 +37,19 @@ export default function AyatCard({
   onMarkLastRead,
   onToggleBookmark,
 }: AyatCardProps) {
+  const isHighlighted = isPlaying || isBookmarked || isMarked;
+
   return (
     <article
       id={`ayat-${ayat.nomorAyat}`}
       style={{
         borderColor: "var(--border-subtle)",
-        backgroundColor: isPlaying ? "var(--bg-surface)" : "transparent",
+        borderLeftColor: isBookmarked || isMarked ? "var(--accent)" : undefined,
+        backgroundColor: isHighlighted ? "var(--bg-surface)" : "transparent",
       }}
-      className="scroll-mt-24 border-b py-7 transition-colors last:border-b-0 sm:px-2"
+      className={`scroll-mt-24 border-b py-7 transition-colors last:border-b-0 sm:px-3 ${
+        isBookmarked || isMarked ? "border-l-4 pl-3 sm:pl-4 rounded-r-xl" : ""
+      } ${isPlaying && !isBookmarked && !isMarked ? "rounded-xl px-3 -mx-3" : ""}`}
     >
       <div className="mb-5 flex items-center justify-between gap-2">
         <AyahNumberFrame number={ayat.nomorAyat} />
@@ -68,10 +73,15 @@ export default function AyatCard({
           <button
             type="button"
             onClick={onMarkLastRead}
-            aria-label={`Tandai ayat ${ayat.nomorAyat} sebagai terakhir dibaca`}
+            aria-label={
+              isMarked
+                ? `Batalkan tanda terakhir dibaca ayat ${ayat.nomorAyat}`
+                : `Tandai ayat ${ayat.nomorAyat} sebagai terakhir dibaca`
+            }
+            aria-pressed={isMarked}
             style={
               isMarked
-                ? { color: "var(--accent)" }
+                ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
                 : { color: "var(--text-muted)" }
             }
             className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80"
@@ -98,7 +108,7 @@ export default function AyatCard({
               aria-pressed={isBookmarked}
               style={
                 isBookmarked
-                  ? { color: "var(--accent)" }
+                  ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
                   : { color: "var(--text-muted)" }
               }
               className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80"

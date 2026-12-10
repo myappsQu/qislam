@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Provider } from "react-redux";
 import {
+  clearLastRead,
   getBookmarks,
   getLastRead,
   saveBookmarks,
@@ -74,6 +75,9 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
           suratNamaLatin: lastRead.suratNamaLatin,
           ayatNomor: lastRead.ayatNomor,
         });
+      } else if (!lastRead && prevLastRead) {
+        prevLastRead = null;
+        clearLastRead();
       }
 
       if (bookmarks !== prevBookmarks) {
