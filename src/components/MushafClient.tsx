@@ -6,8 +6,10 @@ import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Eye,
   EyeOff,
   Lightbulb,
@@ -104,6 +106,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
   const [isMemorizeMode, setIsMemorizeMode] = useState(false);
   const [revealedAyahs, setRevealedAyahs] = useState<Set<number>>(() => new Set());
   const [surahQuery, setSurahQuery] = useState("");
+  const [isToolbarHidden, setIsToolbarHidden] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   const matchingSurahs = useMemo(() => {
@@ -316,9 +319,54 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             backgroundColor: "var(--bg-page)",
             borderColor: "var(--border-subtle)",
           }}
-          className="sticky top-[55px] z-20 -mx-4 mb-4 border-b px-4 py-2.5 sm:-mx-6 sm:px-6"
+          className="sticky top-[55px] z-20 -mx-4 mb-4 border-b px-4 py-2 sm:-mx-6 sm:px-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-1.5 text-xs">
+              <span style={{ color: "var(--text-primary)" }} className="font-semibold">
+                Juz {currentJuz}
+              </span>
+              <span style={{ color: "var(--text-muted)" }}>•</span>
+              <span style={{ color: "var(--text-primary)" }} className="font-medium">
+                Hal {activePage} / {TOTAL_MUSHAF_PAGES}
+              </span>
+              {isToolbarHidden && (
+                <span
+                  style={{ color: "var(--text-muted)" }}
+                  className="hidden truncate text-[11px] sm:inline"
+                >
+                  • Ketuk Tampilkan untuk ubah Juz/Halaman/Tajwid
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsToolbarHidden((prev) => !prev)}
+              aria-expanded={!isToolbarHidden}
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-primary)",
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition hover:opacity-85"
+            >
+              {isToolbarHidden ? (
+                <>
+                  <span>Tampilkan Kontrol</span>
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  <span>Sembunyikan</span>
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          </div>
+
+          {!isToolbarHidden && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <select
                 aria-label="Pilih Juz"
@@ -470,7 +518,8 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                 </button>
               </div>
             </div>
-          </div>
+            </div>
+          )}
         </section>
 
         {isMemorizeMode && (
