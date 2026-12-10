@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { Ayat, QariCode, SuratDetail } from "@/lib/equran";
+import { getSurahTajweed } from "@/lib/tajweed-parser";
 import { TAHLIL_ITEMS } from "@/data/tahlil";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -15,12 +16,14 @@ import {
   setQari,
   toggleBookmark,
   toggleLatin,
+  toggleTajweed,
   toggleTranslation,
   type FontScale,
 } from "@/store/readerSlice";
 import AyahNumberFrame from "./AyahNumberFrame";
 import AyatCard from "./AyatCard";
 import FloatingAudioPlayer from "./FloatingAudioPlayer";
+import TajweedLegend from "./TajweedLegend";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 const ARABIC_SIZE_CLASS: Record<FontScale, string> = {
@@ -36,11 +39,27 @@ interface YasinTahlilClientProps {
 
 export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
   const dispatch = useAppDispatch();
-  const { fontScale, showLatin, showTranslation, qari, lastRead, bookmarks } =
+  const { fontScale, showLatin, showTranslation, showTajweed, qari, lastRead, bookmarks } =
     useAppSelector((state) => state.reader);
 
   const [activeTab, setActiveTab] = useState<"yasin" | "tahlil">("yasin");
+  const [tajweedMap, setTajweedMap] = useState<Record<number, string> | undefined>(undefined);
   const { playingTarget, play, stop } = useQuranAudio(yasin.ayat, qari);
+
+  useEffect(() => {
+    if (!showTajweed || activeTab !== "yasin") return;
+    const controller = new AbortController();
+    getSurahTajweed(yasin.nomor, controller.signal)
+      .then((map) => {
+        if (!controller.signal.aborted) {
+          setTajweedMap(map);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to plain EQuran text when offline/unavailable
+      });
+    return () => controller.abort();
+  }, [activeTab, showTajweed, yasin.nomor]);
 
   const markedAyat =
     lastRead && lastRead.suratNomor === yasin.nomor ? lastRead.ayatNomor : null;
@@ -251,12 +270,28 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
               >
                 Arti
               </button>
+              {activeTab === "yasin" && (
+                <button
+                  type="button"
+                  onClick={() => dispatch(toggleTajweed())}
+                  aria-pressed={showTajweed}
+                  style={
+                    showTajweed
+                      ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                      : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+                  }
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+                >
+                  Tajwid
+                </button>
+              )}
             </div>
           </div>
         </section>
 
         {activeTab === "yasin" ? (
           <>
+            {showTajweed && <TajweedLegend />}
             <div
               style={{
                 backgroundColor: "var(--bg-card)",
@@ -288,6 +323,8 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
                   fontScale={fontScale}
                   showLatin={showLatin}
                   showTranslation={showTranslation}
+                  showTajweed={showTajweed}
+                  tajweedText={tajweedMap?.[ayat.nomorAyat]}
                   isPlaying={playingTarget === ayat.nomorAyat}
                   isMarked={markedAyat === ayat.nomorAyat}
                   isBookmarked={bookmarkedAyats.has(ayat.nomorAyat)}

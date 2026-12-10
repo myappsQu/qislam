@@ -56,6 +56,7 @@ export interface ReaderState {
   fontScale: FontScale;
   showLatin: boolean;
   showTranslation: boolean;
+  showTajweed: boolean;
   qari: QariCode;
   ayatsPerPage: number;
   lastRead: LastRead | null;
@@ -68,6 +69,7 @@ const initialState: ReaderState = {
   fontScale: "md",
   showLatin: true,
   showTranslation: true,
+  showTajweed: false,
   qari: "05",
   ayatsPerPage: 5,
   lastRead: null,
@@ -107,6 +109,9 @@ const readerSlice = createSlice({
     },
     toggleTranslation(state) {
       state.showTranslation = !state.showTranslation;
+    },
+    toggleTajweed(state) {
+      state.showTajweed = !state.showTajweed;
     },
     setQari(state, action: PayloadAction<QariCode>) {
       if (VALID_QARIS.has(action.payload)) {
@@ -167,6 +172,9 @@ const readerSlice = createSlice({
       if (typeof payload.showTranslation === "boolean") {
         state.showTranslation = payload.showTranslation;
       }
+      if (typeof payload.showTajweed === "boolean") {
+        state.showTajweed = payload.showTajweed;
+      }
       if (payload.qari && VALID_QARIS.has(payload.qari)) {
         state.qari = payload.qari;
       }
@@ -194,6 +202,7 @@ export const {
   resetFontScale,
   toggleLatin,
   toggleTranslation,
+  toggleTajweed,
   setQari,
   setAyatsPerPage,
   setLastRead,

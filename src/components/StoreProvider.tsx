@@ -43,6 +43,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
         fontScale,
         showLatin,
         showTranslation,
+        showTajweed,
         qari,
         ayatsPerPage,
         lastRead,
@@ -60,6 +61,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
             fontScale,
             showLatin,
             showTranslation,
+            showTajweed,
             qari,
             ayatsPerPage,
           })

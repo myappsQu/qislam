@@ -16,6 +16,8 @@ interface BookReaderProps {
   fontScale: FontScale;
   showLatin: boolean;
   showTranslation: boolean;
+  showTajweed?: boolean;
+  tajweedMap?: Record<number, string>;
   qari: QariCode;
   playingTarget: number | "full" | null;
   markedAyat: number | null;
@@ -38,6 +40,8 @@ export default function BookReader({
   fontScale,
   showLatin,
   showTranslation,
+  showTajweed = false,
+  tajweedMap,
   qari,
   playingTarget,
   markedAyat,
@@ -121,6 +125,8 @@ export default function BookReader({
               fontScale={fontScale}
               showLatin={showLatin}
               showTranslation={showTranslation}
+              showTajweed={showTajweed}
+              tajweedText={tajweedMap?.[ayat.nomorAyat]}
               isPlaying={playingTarget === ayat.nomorAyat}
               isMarked={markedAyat === ayat.nomorAyat}
               isBookmarked={bookmarkedAyats?.has(ayat.nomorAyat) ?? false}

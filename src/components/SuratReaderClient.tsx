@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import type { Ayat, QariCode, SuratDetail, SuratSummary } from "@/lib/equran";
 import { findPageIndexForAyat, paginateAyats } from "@/lib/pagination";
+import { getSurahTajweed } from "@/lib/tajweed-parser";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -12,12 +13,14 @@ import {
   setQari,
   toggleBookmark,
   toggleLatin,
+  toggleTajweed,
   toggleTranslation,
 } from "@/store/readerSlice";
 import AyatCard from "./AyatCard";
 import BookReader from "./BookReader";
 import FloatingAudioPlayer from "./FloatingAudioPlayer";
 import ReaderHeader from "./ReaderHeader";
+import TajweedLegend from "./TajweedLegend";
 
 interface SuratReaderClientProps {
   surat: SuratDetail;
@@ -38,11 +41,14 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
     fontScale,
     showLatin,
     showTranslation,
+    showTajweed,
     qari,
     ayatsPerPage,
     lastRead,
     bookmarks,
   } = useAppSelector((state) => state.reader);
+
+  const [tajweedMap, setTajweedMap] = useState<Record<number, string> | undefined>(undefined);
 
   const pages = useMemo(() => paginateAyats(surat.ayat, ayatsPerPage), [surat.ayat, ayatsPerPage]);
   const [pageIndex, setPageIndex] = useState(0);
@@ -130,6 +136,21 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
 
     return () => clearTimeout(timer);
   }, [pendingHashAyat, markedAyat, pages, viewMode, ayatsPerPage, pageIndex]);
+
+  useEffect(() => {
+    if (!showTajweed) return;
+    const controller = new AbortController();
+    getSurahTajweed(surat.nomor, controller.signal)
+      .then((map) => {
+        if (!controller.signal.aborted) {
+          setTajweedMap(map);
+        }
+      })
+      .catch(() => {
+        // Fallback silently to plain EQuran text when offline/unavailable
+      });
+    return () => controller.abort();
+  }, [showTajweed, surat.nomor]);
 
   const handleMarkLastRead = (ayatNomor: number) => {
     if (markedAyat === ayatNomor) {
@@ -258,6 +279,19 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
             >
               Terjemahan Indonesia
             </button>
+            <button
+              type="button"
+              onClick={() => dispatch(toggleTajweed())}
+              aria-pressed={showTajweed}
+              style={
+                showTajweed
+                  ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                  : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+              }
+              className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+            >
+              Warna Tajwid
+            </button>
             {fullAudioUrl && (
               <button
                 type="button"
@@ -299,6 +333,8 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
           </div>
         )}
 
+        {showTajweed && <TajweedLegend />}
+
         {viewMode === "book" ? (
           <BookReader
             suratNomor={surat.nomor}
@@ -310,6 +346,8 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
             fontScale={fontScale}
             showLatin={showLatin}
             showTranslation={showTranslation}
+            showTajweed={showTajweed}
+            tajweedMap={tajweedMap}
             qari={qari}
             playingTarget={playingTarget}
             markedAyat={markedAyat}
@@ -334,6 +372,8 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
                 fontScale={fontScale}
                 showLatin={showLatin}
                 showTranslation={showTranslation}
+                showTajweed={showTajweed}
+                tajweedText={tajweedMap?.[ayat.nomorAyat]}
                 isPlaying={playingTarget === ayat.nomorAyat}
                 isMarked={markedAyat === ayat.nomorAyat}
                 isBookmarked={bookmarkedAyats.has(ayat.nomorAyat)}

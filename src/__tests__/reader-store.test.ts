@@ -45,6 +45,7 @@ describe("src/store/readerSlice.ts", () => {
       fontScale: "md",
       showLatin: true,
       showTranslation: true,
+      showTajweed: false,
       qari: "05",
       ayatsPerPage: 5,
       lastRead: null,
@@ -140,6 +141,7 @@ describe("src/store/readerSlice.ts", () => {
       fontScale: "lg",
       showLatin: false,
       showTranslation: false,
+      showTajweed: false,
       qari: "02",
       ayatsPerPage: 10,
       lastRead: {
@@ -177,6 +179,7 @@ describe("src/store/readerSlice.ts", () => {
       fontScale: "md",
       showLatin: true,
       showTranslation: true,
+      showTajweed: false,
       qari: "05",
       ayatsPerPage: 5,
       lastRead: null,

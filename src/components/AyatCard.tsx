@@ -2,6 +2,7 @@
 
 import { Bookmark, BookmarkCheck, Heart, Pause, Play } from "lucide-react";
 import type { Ayat } from "@/lib/equran";
+import { parseTajweedText, TAJWEED_RULE_META } from "@/lib/tajweed-parser";
 import type { FontScale } from "@/store/readerSlice";
 import AyahNumberFrame from "./AyahNumberFrame";
 
@@ -17,6 +18,8 @@ interface AyatCardProps {
   fontScale: FontScale;
   showLatin: boolean;
   showTranslation: boolean;
+  showTajweed?: boolean;
+  tajweedText?: string | null;
   isPlaying: boolean;
   isMarked: boolean;
   isBookmarked?: boolean;
@@ -30,6 +33,8 @@ export default function AyatCard({
   fontScale,
   showLatin,
   showTranslation,
+  showTajweed = false,
+  tajweedText,
   isPlaying,
   isMarked,
   isBookmarked = false,
@@ -130,7 +135,22 @@ export default function AyatCard({
         style={{ color: "var(--text-primary)" }}
         className={`font-arabic text-right ${ARABIC_SIZE_CLASS[fontScale]}`}
       >
-        {ayat.teksArab}
+        {showTajweed && tajweedText
+          ? parseTajweedText(tajweedText).map((segment, idx) => {
+              const meta = segment.ruleCode
+                ? TAJWEED_RULE_META[segment.ruleCode]
+                : undefined;
+              return (
+                <span
+                  key={idx}
+                  title={meta?.label}
+                  style={meta ? { color: meta.color } : undefined}
+                >
+                  {segment.text}
+                </span>
+              );
+            })
+          : ayat.teksArab}
       </p>
 
       {(showLatin || showTranslation) && (
