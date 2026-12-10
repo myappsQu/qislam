@@ -533,6 +533,12 @@ export default function JadwalSholatClient({
     return getNextPrayer(activeDay, clientNowDate);
   }, [activeDay, clientNowDate, isToday]);
 
+  const visibleJadwal = useMemo(() => {
+    if (!schedule) return [];
+    if (!todayISO) return schedule.jadwal;
+    return schedule.jadwal.filter((day) => day.tanggal_lengkap >= todayISO);
+  }, [schedule, todayISO]);
+
   return (
     <div className="min-h-screen">
       <header
@@ -954,7 +960,7 @@ export default function JadwalSholatClient({
                     </tr>
                   </thead>
                   <tbody className="divide-y" style={{ borderColor: "var(--border-subtle)" }}>
-                    {schedule.jadwal.map((day) => {
+                    {visibleJadwal.map((day) => {
                       const rowIsToday =
                         todayISO !== null && day.tanggal_lengkap === todayISO;
                       return (
@@ -1014,7 +1020,7 @@ export default function JadwalSholatClient({
                 className="divide-y sm:hidden"
                 style={{ borderColor: "var(--border-subtle)" }}
               >
-                {schedule.jadwal.map((day) => {
+                {visibleJadwal.map((day) => {
                   const cardIsToday =
                     todayISO !== null && day.tanggal_lengkap === todayISO;
                   return (
