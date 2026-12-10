@@ -9,6 +9,7 @@ import {
   GraduationCap,
   HandHeart,
   Heart,
+  ListChecks,
   Settings,
   Sun,
 } from "lucide-react";
@@ -57,6 +58,13 @@ const MENU_ITEMS = [
     title: "Jadwal Sholat",
     description: "Jadwal waktu sholat harian & bulanan sesuai wilayah Anda.",
     icon: Clock,
+    ready: true,
+  },
+  {
+    href: "/tuntunan-sholat",
+    title: "Tuntunan Sholat",
+    description: "Wudhu, niat 5 waktu, bacaan gerakan sholat, dan dzikir.",
+    icon: ListChecks,
     ready: true,
   },
   {

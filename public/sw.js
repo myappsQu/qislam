@@ -9,6 +9,7 @@ const APP_SHELL = [
   "/dzikir",
   "/tajwid",
   "/jadwal-sholat",
+  "/tuntunan-sholat",
   "/kiblat",
   "/yasin-tahlil",
   "/mushaf",
