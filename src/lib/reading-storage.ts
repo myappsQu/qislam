@@ -5,7 +5,17 @@ export interface LastRead {
   updatedAt: number;
 }
 
+export interface BookmarkItem {
+  suratNomor: number;
+  suratNamaLatin: string;
+  ayatNomor: number;
+  teksArab: string;
+  teksIndonesia: string;
+  createdAt: number;
+}
+
 const LAST_READ_KEY = "quran_last_read";
+const BOOKMARKS_KEY = "quran_bookmarks";
 const LAST_READ_EVENT = "quran-last-read-change";
 
 let cachedRaw: string | null | undefined;
@@ -33,6 +43,27 @@ export function saveLastRead(item: Omit<LastRead, "updatedAt">): void {
     cachedRaw = raw;
     cachedParsed = payload;
     window.dispatchEvent(new Event(LAST_READ_EVENT));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function getBookmarks(): BookmarkItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(BOOKMARKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as BookmarkItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveBookmarks(items: BookmarkItem[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(items));
   } catch {
     // Ignore storage quota errors
   }

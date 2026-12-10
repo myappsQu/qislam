@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, BookmarkCheck, Pause, Play } from "lucide-react";
+import { Bookmark, BookmarkCheck, Heart, Pause, Play } from "lucide-react";
 import type { Ayat } from "@/lib/equran";
 import type { FontScale } from "@/store/readerSlice";
 import AyahNumberFrame from "./AyahNumberFrame";
@@ -19,8 +19,10 @@ interface AyatCardProps {
   showTranslation: boolean;
   isPlaying: boolean;
   isMarked: boolean;
+  isBookmarked?: boolean;
   onTogglePlay: () => void;
   onMarkLastRead: () => void;
+  onToggleBookmark?: () => void;
 }
 
 export default function AyatCard({
@@ -30,8 +32,10 @@ export default function AyatCard({
   showTranslation,
   isPlaying,
   isMarked,
+  isBookmarked = false,
   onTogglePlay,
   onMarkLastRead,
+  onToggleBookmark,
 }: AyatCardProps) {
   return (
     <article
@@ -81,6 +85,32 @@ export default function AyatCard({
               {isMarked ? "Terakhir Dibaca" : "Tandai"}
             </span>
           </button>
+
+          {onToggleBookmark && (
+            <button
+              type="button"
+              onClick={onToggleBookmark}
+              aria-label={
+                isBookmarked
+                  ? `Hapus ayat ${ayat.nomorAyat} dari bookmark`
+                  : `Simpan ayat ${ayat.nomorAyat} ke bookmark`
+              }
+              aria-pressed={isBookmarked}
+              style={
+                isBookmarked
+                  ? { color: "var(--accent)" }
+                  : { color: "var(--text-muted)" }
+              }
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition hover:opacity-80"
+            >
+              <Heart
+                className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`}
+              />
+              <span className="hidden sm:inline">
+                {isBookmarked ? "Tersimpan" : "Bookmark"}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import type { QariCode, SuratDetail } from "@/lib/equran";
+import type { Ayat, QariCode, SuratDetail } from "@/lib/equran";
 import { TAHLIL_ITEMS } from "@/data/tahlil";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -13,6 +13,7 @@ import {
   resetFontScale,
   setLastRead,
   setQari,
+  toggleBookmark,
   toggleLatin,
   toggleTranslation,
   type FontScale,
@@ -35,9 +36,8 @@ interface YasinTahlilClientProps {
 
 export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
   const dispatch = useAppDispatch();
-  const { fontScale, showLatin, showTranslation, qari, lastRead } = useAppSelector(
-    (state) => state.reader
-  );
+  const { fontScale, showLatin, showTranslation, qari, lastRead, bookmarks } =
+    useAppSelector((state) => state.reader);
 
   const [activeTab, setActiveTab] = useState<"yasin" | "tahlil">("yasin");
   const { playingTarget, play, stop } = useQuranAudio(yasin.ayat, qari);
@@ -45,12 +45,34 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
   const markedAyat =
     lastRead && lastRead.suratNomor === yasin.nomor ? lastRead.ayatNomor : null;
 
+  const bookmarkedAyats = useMemo(
+    () =>
+      new Set(
+        bookmarks
+          .filter((b) => b.suratNomor === yasin.nomor)
+          .map((b) => b.ayatNomor)
+      ),
+    [bookmarks, yasin.nomor]
+  );
+
   const handleMarkLastRead = (ayatNomor: number) => {
     dispatch(
       setLastRead({
         suratNomor: yasin.nomor,
         suratNamaLatin: yasin.namaLatin,
         ayatNomor,
+      })
+    );
+  };
+
+  const handleToggleBookmark = (ayat: Ayat) => {
+    dispatch(
+      toggleBookmark({
+        suratNomor: yasin.nomor,
+        suratNamaLatin: yasin.namaLatin,
+        ayatNomor: ayat.nomorAyat,
+        teksArab: ayat.teksArab,
+        teksIndonesia: ayat.teksIndonesia,
       })
     );
   };
@@ -264,8 +286,10 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
                   showTranslation={showTranslation}
                   isPlaying={playingTarget === ayat.nomorAyat}
                   isMarked={markedAyat === ayat.nomorAyat}
+                  isBookmarked={bookmarkedAyats.has(ayat.nomorAyat)}
                   onTogglePlay={() => play(ayat.audio[qari], ayat.nomorAyat, index + 1)}
                   onMarkLastRead={() => handleMarkLastRead(ayat.nomorAyat)}
+                  onToggleBookmark={() => handleToggleBookmark(ayat)}
                 />
               ))}
             </div>

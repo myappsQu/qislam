@@ -48,6 +48,7 @@ describe("src/store/readerSlice.ts", () => {
       qari: "05",
       ayatsPerPage: 5,
       lastRead: null,
+      bookmarks: [],
     });
   });
 
@@ -147,6 +148,7 @@ describe("src/store/readerSlice.ts", () => {
         ayatNomor: 10,
         updatedAt: 1700000000000,
       },
+      bookmarks: [],
     });
 
     // Fresh store receiving malformed localStorage payload
@@ -178,6 +180,7 @@ describe("src/store/readerSlice.ts", () => {
       qari: "05",
       ayatsPerPage: 5,
       lastRead: null,
+      bookmarks: [],
     });
 
     // Additional malformed ayatsPerPage variants (-5, NaN, string)

@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import type { QariCode, SuratDetail, SuratSummary } from "@/lib/equran";
+import type { Ayat, QariCode, SuratDetail, SuratSummary } from "@/lib/equran";
 import { findPageIndexForAyat, paginateAyats } from "@/lib/pagination";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   setLastRead,
   setQari,
+  toggleBookmark,
   toggleLatin,
   toggleTranslation,
 } from "@/store/readerSlice";
@@ -32,14 +33,33 @@ function parseAyatHash(hash: string): number | null {
 
 export default function SuratReaderClient({ surat, suratList }: SuratReaderClientProps) {
   const dispatch = useAppDispatch();
-  const { viewMode, fontScale, showLatin, showTranslation, qari, ayatsPerPage, lastRead } =
-    useAppSelector((state) => state.reader);
+  const {
+    viewMode,
+    fontScale,
+    showLatin,
+    showTranslation,
+    qari,
+    ayatsPerPage,
+    lastRead,
+    bookmarks,
+  } = useAppSelector((state) => state.reader);
 
   const pages = useMemo(() => paginateAyats(surat.ayat, ayatsPerPage), [surat.ayat, ayatsPerPage]);
   const [pageIndex, setPageIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState<"left" | "right">("right");
   const [pendingHashAyat, setPendingHashAyat] = useState<number | null>(() =>
     typeof window !== "undefined" ? parseAyatHash(window.location.hash) : null
+  );
+  const didAutoJumpLastReadRef = useRef(false);
+
+  const bookmarkedAyats = useMemo(
+    () =>
+      new Set(
+        bookmarks
+          .filter((b) => b.suratNomor === surat.nomor)
+          .map((b) => b.ayatNomor)
+      ),
+    [bookmarks, surat.nomor]
   );
 
   const { playingTarget, play, stop } = useQuranAudio(surat.ayat, qari);
@@ -83,10 +103,14 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
   }, []);
 
   useEffect(() => {
-    if (pendingHashAyat === null) return;
+    const targetAyat =
+      pendingHashAyat ??
+      (!didAutoJumpLastReadRef.current && markedAyat !== null ? markedAyat : null);
+
+    if (targetAyat === null) return;
 
     const targetPage =
-      viewMode === "book" ? findPageIndexForAyat(pages, pendingHashAyat) : pageIndex;
+      viewMode === "book" ? findPageIndexForAyat(pages, targetAyat) : pageIndex;
 
     const timer = setTimeout(() => {
       if (viewMode === "book" && targetPage !== pageIndex) {
@@ -95,13 +119,17 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
         return;
       }
 
-      const el = document.getElementById(`ayat-${pendingHashAyat}`);
+      const el = document.getElementById(`ayat-${targetAyat}`);
       el?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-      setPendingHashAyat(null);
+      if (pendingHashAyat !== null) {
+        setPendingHashAyat(null);
+      } else {
+        didAutoJumpLastReadRef.current = true;
+      }
     }, 30);
 
     return () => clearTimeout(timer);
-  }, [pendingHashAyat, pages, viewMode, ayatsPerPage, pageIndex]);
+  }, [pendingHashAyat, markedAyat, pages, viewMode, ayatsPerPage, pageIndex]);
 
   const handleMarkLastRead = (ayatNomor: number) => {
     dispatch(
@@ -109,6 +137,18 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
         suratNomor: surat.nomor,
         suratNamaLatin: surat.namaLatin,
         ayatNomor,
+      })
+    );
+  };
+
+  const handleToggleBookmark = (ayat: Ayat) => {
+    dispatch(
+      toggleBookmark({
+        suratNomor: surat.nomor,
+        suratNamaLatin: surat.namaLatin,
+        ayatNomor: ayat.nomorAyat,
+        teksArab: ayat.teksArab,
+        teksIndonesia: ayat.teksIndonesia,
       })
     );
   };
@@ -269,9 +309,11 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
             qari={qari}
             playingTarget={playingTarget}
             markedAyat={markedAyat}
+            bookmarkedAyats={bookmarkedAyats}
             onPageChange={handlePageChange}
             onPlayAyat={(ayat, globalIdx) => play(ayat.audio[qari], ayat.nomorAyat, globalIdx + 1)}
             onMarkLastRead={handleMarkLastRead}
+            onToggleBookmark={handleToggleBookmark}
           />
         ) : (
           <div
@@ -290,8 +332,10 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
                 showTranslation={showTranslation}
                 isPlaying={playingTarget === ayat.nomorAyat}
                 isMarked={markedAyat === ayat.nomorAyat}
+                isBookmarked={bookmarkedAyats.has(ayat.nomorAyat)}
                 onTogglePlay={() => play(ayat.audio[qari], ayat.nomorAyat, index + 1)}
                 onMarkLastRead={() => handleMarkLastRead(ayat.nomorAyat)}
+                onToggleBookmark={() => handleToggleBookmark(ayat)}
               />
             ))}
           </div>

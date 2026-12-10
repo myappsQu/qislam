@@ -19,9 +19,11 @@ interface BookReaderProps {
   qari: QariCode;
   playingTarget: number | "full" | null;
   markedAyat: number | null;
+  bookmarkedAyats?: ReadonlySet<number>;
   onPageChange: (nextIndex: number) => void;
   onPlayAyat: (ayat: Ayat, globalIndex: number) => void;
   onMarkLastRead: (ayatNomor: number) => void;
+  onToggleBookmark?: (ayat: Ayat) => void;
 }
 
 const SWIPE_THRESHOLD_PX = 45;
@@ -39,9 +41,11 @@ export default function BookReader({
   qari,
   playingTarget,
   markedAyat,
+  bookmarkedAyats,
   onPageChange,
   onPlayAyat,
   onMarkLastRead,
+  onToggleBookmark,
 }: BookReaderProps) {
   const touchStartX = useRef<number | null>(null);
   const safePageIndex = Math.min(pageIndex, Math.max(pages.length - 1, 0));
@@ -119,8 +123,12 @@ export default function BookReader({
               showTranslation={showTranslation}
               isPlaying={playingTarget === ayat.nomorAyat}
               isMarked={markedAyat === ayat.nomorAyat}
+              isBookmarked={bookmarkedAyats?.has(ayat.nomorAyat) ?? false}
               onTogglePlay={() => onPlayAyat(ayat, pageOffset + idx)}
               onMarkLastRead={() => onMarkLastRead(ayat.nomorAyat)}
+              onToggleBookmark={
+                onToggleBookmark ? () => onToggleBookmark(ayat) : undefined
+              }
             />
           ))}
         </div>

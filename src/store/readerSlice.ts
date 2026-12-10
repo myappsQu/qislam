@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { QariCode } from "@/lib/equran";
-import type { LastRead } from "@/lib/reading-storage";
+import type { BookmarkItem, LastRead } from "@/lib/reading-storage";
 
 export type ViewMode = "book" | "list";
 export type FontScale = "sm" | "md" | "lg" | "xl";
@@ -33,6 +33,23 @@ function isValidLastRead(value: unknown): value is LastRead {
   );
 }
 
+function isValidBookmark(value: unknown): value is BookmarkItem {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate.suratNomor === "number" &&
+    Number.isInteger(candidate.suratNomor) &&
+    candidate.suratNomor >= 1 &&
+    typeof candidate.suratNamaLatin === "string" &&
+    typeof candidate.ayatNomor === "number" &&
+    Number.isInteger(candidate.ayatNomor) &&
+    candidate.ayatNomor >= 1 &&
+    typeof candidate.teksArab === "string" &&
+    typeof candidate.teksIndonesia === "string" &&
+    typeof candidate.createdAt === "number"
+  );
+}
+
 export interface ReaderState {
   theme: ThemeMode;
   viewMode: ViewMode;
@@ -42,6 +59,7 @@ export interface ReaderState {
   qari: QariCode;
   ayatsPerPage: number;
   lastRead: LastRead | null;
+  bookmarks: BookmarkItem[];
 }
 
 const initialState: ReaderState = {
@@ -53,6 +71,7 @@ const initialState: ReaderState = {
   qari: "05",
   ayatsPerPage: 5,
   lastRead: null,
+  bookmarks: [],
 };
 
 const readerSlice = createSlice({
@@ -104,6 +123,29 @@ const readerSlice = createSlice({
         ? { ...action.payload, updatedAt: Date.now() }
         : null;
     },
+    toggleBookmark(state, action: PayloadAction<Omit<BookmarkItem, "createdAt">>) {
+      const { suratNomor, ayatNomor } = action.payload;
+      const existingIdx = state.bookmarks.findIndex(
+        (b) => b.suratNomor === suratNomor && b.ayatNomor === ayatNomor
+      );
+      if (existingIdx >= 0) {
+        state.bookmarks.splice(existingIdx, 1);
+      } else {
+        state.bookmarks.unshift({ ...action.payload, createdAt: Date.now() });
+      }
+    },
+    removeBookmark(
+      state,
+      action: PayloadAction<{ suratNomor: number; ayatNomor: number }>
+    ) {
+      state.bookmarks = state.bookmarks.filter(
+        (b) =>
+          !(
+            b.suratNomor === action.payload.suratNomor &&
+            b.ayatNomor === action.payload.ayatNomor
+          )
+      );
+    },
     hydrateReader(state, action: PayloadAction<Partial<ReaderState>>) {
       const payload = action.payload;
       if (!payload || typeof payload !== "object") {
@@ -136,6 +178,9 @@ const readerSlice = createSlice({
       } else if (isValidLastRead(payload.lastRead)) {
         state.lastRead = payload.lastRead;
       }
+      if (Array.isArray(payload.bookmarks)) {
+        state.bookmarks = payload.bookmarks.filter(isValidBookmark);
+      }
     },
   },
 });
@@ -152,6 +197,8 @@ export const {
   setQari,
   setAyatsPerPage,
   setLastRead,
+  toggleBookmark,
+  removeBookmark,
   hydrateReader,
 } = readerSlice.actions;
 

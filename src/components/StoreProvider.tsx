@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Provider } from "react-redux";
-import { getLastRead, saveLastRead } from "@/lib/reading-storage";
+import {
+  getBookmarks,
+  getLastRead,
+  saveBookmarks,
+  saveLastRead,
+} from "@/lib/reading-storage";
 import { hydrateReader } from "@/store/readerSlice";
 import { makeStore } from "@/store/store";
 
@@ -14,13 +19,10 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     try {
       const savedPrefs = localStorage.getItem(PREFS_KEY);
-      const parsedRaw = savedPrefs ? (JSON.parse(savedPrefs) as unknown) : {};
-      const parsedPrefs =
-        parsedRaw && typeof parsedRaw === "object" && !Array.isArray(parsedRaw)
-          ? (parsedRaw as Record<string, unknown>)
-          : {};
+      const parsedPrefs = savedPrefs ? JSON.parse(savedPrefs) : {};
       const lastRead = getLastRead();
-      store.dispatch(hydrateReader({ ...parsedPrefs, lastRead }));
+      const bookmarks = getBookmarks();
+      store.dispatch(hydrateReader({ ...parsedPrefs, lastRead, bookmarks }));
     } catch {
       // Ignore malformed local storage
     }
@@ -32,6 +34,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
     applyTheme();
 
     let prevLastRead = store.getState().reader.lastRead;
+    let prevBookmarks = store.getState().reader.bookmarks;
     const unsubscribe = store.subscribe(() => {
       const {
         theme,
@@ -42,6 +45,7 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
         qari,
         ayatsPerPage,
         lastRead,
+        bookmarks,
       } = store.getState().reader;
 
       document.documentElement.dataset.theme = theme;
@@ -70,6 +74,11 @@ export default function StoreProvider({ children }: { children: React.ReactNode 
           suratNamaLatin: lastRead.suratNamaLatin,
           ayatNomor: lastRead.ayatNomor,
         });
+      }
+
+      if (bookmarks !== prevBookmarks) {
+        prevBookmarks = bookmarks;
+        saveBookmarks(bookmarks);
       }
     });
 

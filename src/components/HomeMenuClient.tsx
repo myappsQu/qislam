@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookMarked, BookOpen, Clock, Compass, HandHeart, Settings } from "lucide-react";
+import { BookMarked, BookOpen, Clock, Compass, HandHeart, Heart, Settings } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
 import ThemeSwitcher from "./ThemeSwitcher";
 
@@ -39,6 +39,13 @@ const MENU_ITEMS = [
     title: "Arah Kiblat",
     description: "Penunjuk arah kiblat berdasarkan lokasi perangkat.",
     icon: Compass,
+    ready: true,
+  },
+  {
+    href: "/bookmark",
+    title: "Bookmark",
+    description: "Kumpulan ayat favorit yang Anda simpan.",
+    icon: Heart,
     ready: true,
   },
   {
