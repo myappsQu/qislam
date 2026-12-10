@@ -108,6 +108,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
   const [surahQuery, setSurahQuery] = useState("");
   const [isToolbarHidden, setIsToolbarHidden] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const mushafCardRef = useRef<HTMLDivElement | null>(null);
 
   const matchingSurahs = useMemo(() => {
     const q = surahQuery.trim().toLowerCase();
@@ -152,6 +153,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
       setError(null);
       setRevealedAyahs(new Set());
       setRequestedPage(clamped);
+      mushafCardRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     },
     [activePage, error]
   );
@@ -262,7 +264,8 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             : "mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 sm:py-8"
         }
       >
-        <div className="relative mb-3">
+        {!isToolbarHidden && (
+          <div className="relative mb-3">
           <Search
             style={{ color: "var(--text-muted)" }}
             className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
@@ -313,6 +316,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             </div>
           )}
         </div>
+        )}
 
         <section
           style={{
@@ -537,7 +541,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
 
         {showTajweed && <TajweedLegend />}
 
-        {isLoading && (
+        {isLoading && !pageData && (
           <div
             role="status"
             style={{
@@ -588,15 +592,18 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
           </div>
         )}
 
-        {!isLoading && !error && pageData && (
+        {!error && pageData && (
           <div
+            ref={mushafCardRef}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             style={{
               backgroundColor: "var(--bg-card)",
               borderColor: "var(--border-subtle)",
             }}
-            className="overflow-hidden rounded-2xl border px-5 py-6 sm:px-8 sm:py-8"
+            className={`scroll-mt-[112px] overflow-hidden rounded-2xl border px-5 py-6 transition-opacity sm:px-8 sm:py-8 ${
+              isLoading ? "pointer-events-none opacity-60" : ""
+            }`}
           >
             <div
               key={`${pageData.page}-${showTajweed}`}
