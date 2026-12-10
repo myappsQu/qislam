@@ -192,8 +192,8 @@ export default function HomeMenuClient() {
               Al-Qur&apos;an &amp; Ibadah Harian
             </h1>
             <p style={{ color: "var(--text-muted)" }} className="mt-1.5 text-sm">
-              Pilih menu di bawah untuk membaca Al-Qur&apos;an, doa harian, jadwal sholat, arah
-              kiblat, atau mengatur preferensi baca.
+              Panduan ibadah harian lengkap: Al-Qur&apos;an, doa &amp; dzikir, jadwal &amp;
+              tuntunan sholat, kiblat, serta alat bantu ibadah.
             </p>
           </div>
         </section>
