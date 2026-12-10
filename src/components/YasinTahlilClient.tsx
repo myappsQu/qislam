@@ -348,7 +348,6 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
           qari={qari}
           playingTarget={playingTarget}
           onPlayAyat={(ayat, index) => play(ayat.audio[qari], ayat.nomorAyat, index + 1)}
-          onPlayFull={() => play(yasin.audioFull[qari], "full")}
           onPause={stop}
           onChangeQari={(nextQari: QariCode) => {
             stop();
