@@ -13,6 +13,7 @@ import {
   Sun,
 } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
+import PrayerProgressBanner from "./PrayerProgressBanner";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 const MENU_ITEMS = [
@@ -105,6 +106,8 @@ export default function HomeMenuClient() {
       </header>
 
       <main className="mx-auto w-full max-w-[800px] px-4 py-8 sm:px-6 sm:py-10">
+        <PrayerProgressBanner />
+
         <section
           style={{
             backgroundColor: "var(--bg-card)",

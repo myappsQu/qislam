@@ -212,3 +212,80 @@ export function getNextPrayer(
 
   return null;
 }
+
+export interface PrayerProgress {
+  fromLabel: string;
+  fromTime: string;
+  toLabel: string;
+  toTime: string;
+  percent: number;
+  remainingMinutes: number;
+}
+
+function toMinutes(hhmm: string): number | null {
+  const normalized = normalizeTimeHHMM(hhmm);
+  if (!normalized) return null;
+  const [h, m] = normalized.split(":").map(Number);
+  return h * 60 + m;
+}
+
+export function getPrayerProgress(
+  day: ShalatDay,
+  now: Date = new Date()
+): PrayerProgress | null {
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const points = MANDATORY_PRAYERS.map((p) => ({
+    label: p.label,
+    time: day[p.key],
+    minutes: toMinutes(day[p.key]),
+  })).filter(
+    (p): p is { label: string; time: string; minutes: number } => p.minutes !== null
+  );
+
+  if (points.length === 0) return null;
+
+  const nextIdx = points.findIndex((p) => p.minutes > nowMinutes);
+  if (nextIdx === 0) {
+    const first = points[0];
+    const total = Math.max(first.minutes, 1);
+    const percent = Math.min(100, Math.max(0, Math.round((nowMinutes / total) * 100)));
+    return {
+      fromLabel: "Tengah Malam",
+      fromTime: "00:00",
+      toLabel: first.label,
+      toTime: first.time,
+      percent,
+      remainingMinutes: first.minutes - nowMinutes,
+    };
+  }
+
+  if (nextIdx > 0) {
+    const prev = points[nextIdx - 1];
+    const next = points[nextIdx];
+    const span = Math.max(next.minutes - prev.minutes, 1);
+    const elapsed = nowMinutes - prev.minutes;
+    const percent = Math.min(100, Math.max(0, Math.round((elapsed / span) * 100)));
+    return {
+      fromLabel: prev.label,
+      fromTime: prev.time,
+      toLabel: next.label,
+      toTime: next.time,
+      percent,
+      remainingMinutes: next.minutes - nowMinutes,
+    };
+  }
+
+  const last = points[points.length - 1];
+  const endOfDay = 24 * 60;
+  const span = Math.max(endOfDay - last.minutes, 1);
+  const elapsed = nowMinutes - last.minutes;
+  const percent = Math.min(100, Math.max(0, Math.round((elapsed / span) * 100)));
+  return {
+    fromLabel: last.label,
+    fromTime: last.time,
+    toLabel: "Subuh Esok",
+    toTime: points[0].time,
+    percent,
+    remainingMinutes: endOfDay - nowMinutes + points[0].minutes,
+  };
+}
