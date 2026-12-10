@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Clock, MapPin } from "lucide-react";
+import { ArrowRight, Clock, MapPin } from "lucide-react";
 import {
   SHALAT_LOCATION_STORAGE_KEY,
   findTodaySchedule,
@@ -164,7 +164,13 @@ export default function PrayerProgressBanner() {
         <span>
           {progress.fromLabel} {progress.fromTime}
         </span>
-        <span>{progress.percent}%</span>
+        <span
+          style={{ color: "var(--accent)" }}
+          className="inline-flex items-center gap-1 font-semibold"
+        >
+          <span>{progress.percent}%</span>
+          <ArrowRight className="h-3 w-3" />
+        </span>
         <span>
           {progress.toLabel} {progress.toTime}
         </span>
