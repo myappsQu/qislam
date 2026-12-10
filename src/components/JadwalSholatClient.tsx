@@ -6,6 +6,8 @@ import {
   AlertCircle,
   ArrowLeft,
   Calendar,
+  ChevronDown,
+  ChevronUp,
   Clock,
   MapPin,
   RotateCcw,
@@ -132,6 +134,7 @@ export default function JadwalSholatClient({
 
   const [provinces, setProvinces] = useState<string[]>(() => initialProvinces ?? []);
   const [cities, setCities] = useState<string[]>(() => initialCities ?? []);
+  const [isLocationOpen, setIsLocationOpen] = useState<boolean>(true);
   const [selectedProvinsi, setSelectedProvinsi] = useState<string>(
     () => initialSchedule?.provinsi ?? initialProvinces?.[0] ?? ""
   );
@@ -336,6 +339,10 @@ export default function JadwalSholatClient({
         seq,
         preferredCity
       );
+
+      if (!signal.aborted && seq === requestSeqRef.current && saved.provinsi && saved.kabkota) {
+        setIsLocationOpen(false);
+      }
     },
     [initialProvinces, loadCitiesAndSchedule]
   );
@@ -590,7 +597,49 @@ export default function JadwalSholatClient({
           }}
           className="mb-6 rounded-2xl border p-4 sm:p-5"
         >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <MapPin className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} />
+              <div className="min-w-0">
+                <p
+                  style={{ color: "var(--text-primary)" }}
+                  className="truncate text-sm font-semibold"
+                >
+                  {selectedKabKota && selectedProvinsi
+                    ? `${selectedKabKota}, ${selectedProvinsi}`
+                    : "Pilih Lokasi & Periode"}
+                </p>
+                <p style={{ color: "var(--text-muted)" }} className="text-xs">
+                  {INDONESIAN_MONTHS[activeBulan - 1]} {activeTahun}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsLocationOpen((prev) => !prev)}
+              aria-expanded={isLocationOpen}
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-primary)",
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium transition hover:opacity-85"
+            >
+              <span>{isLocationOpen ? "Sembunyikan" : "Ubah Lokasi"}</span>
+              {isLocationOpen ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
+
+          {isLocationOpen && (
+            <div
+              style={{ borderColor: "var(--border-subtle)" }}
+              className="mt-4 grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-2"
+            >
             <label className="block space-y-1.5">
               <span
                 style={{ color: "var(--text-muted)" }}
@@ -752,7 +801,8 @@ export default function JadwalSholatClient({
                 ))}
               </select>
             </label>
-          </div>
+            </div>
+          )}
         </section>
 
         {isLoading && (
