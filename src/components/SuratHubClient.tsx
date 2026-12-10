@@ -14,7 +14,7 @@ export default function SuratHubClient({ suratList }: SuratHubClientProps) {
   const [tab, setTab] = useState<"surat" | "halaman">("surat");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1

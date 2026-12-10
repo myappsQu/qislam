@@ -145,7 +145,7 @@ export default function HomeMenuClient() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[800px] px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-[960px] px-3 py-3 sm:px-6 sm:py-5">
         <PrayerProgressBanner />
 
         <section
@@ -153,7 +153,7 @@ export default function HomeMenuClient() {
             backgroundColor: "var(--bg-card)",
             borderColor: "var(--border-subtle)",
           }}
-          className="relative mb-6 overflow-hidden rounded-2xl border p-6 sm:p-8"
+          className="relative mb-3 overflow-hidden rounded-2xl border p-4 sm:mb-4 sm:p-5"
         >
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]"
@@ -181,17 +181,17 @@ export default function HomeMenuClient() {
           <div className="relative">
             <p
               style={{ color: "var(--accent)" }}
-              className="text-xs font-semibold uppercase tracking-widest"
+              className="text-[11px] font-semibold uppercase tracking-widest"
             >
               Menu Utama
             </p>
             <h1
               style={{ color: "var(--text-primary)" }}
-              className="mt-1.5 text-2xl font-bold sm:text-3xl"
+              className="mt-1 text-xl font-bold sm:text-2xl"
             >
               Al-Qur&apos;an &amp; Ibadah Harian
             </h1>
-            <p style={{ color: "var(--text-muted)" }} className="mt-1.5 text-sm">
+            <p style={{ color: "var(--text-muted)" }} className="mt-1 text-xs sm:text-sm">
               Panduan ibadah harian lengkap: Al-Qur&apos;an, doa &amp; dzikir, jadwal &amp;
               tuntunan sholat, kiblat, serta alat bantu ibadah.
             </p>
@@ -205,37 +205,37 @@ export default function HomeMenuClient() {
               backgroundColor: "var(--bg-card)",
               borderColor: "var(--accent)",
             }}
-            className="mb-6 flex items-center justify-between gap-4 rounded-2xl border p-4 transition hover:opacity-90"
+            className="mb-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition hover:opacity-90 sm:mb-4"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span
                 style={{
                   backgroundColor: "var(--accent)",
                   color: "var(--accent-contrast)",
                 }}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
               >
-                <BookOpen className="h-5 w-5" />
+                <BookOpen className="h-4 w-4" />
               </span>
               <div>
                 <p
                   style={{ color: "var(--accent)" }}
-                  className="text-xs font-semibold uppercase tracking-wider"
+                  className="text-[10px] font-semibold uppercase tracking-wider"
                 >
                   Terakhir Dibaca
                 </p>
-                <p style={{ color: "var(--text-primary)" }} className="font-semibold">
+                <p style={{ color: "var(--text-primary)" }} className="text-sm font-semibold">
                   QS. {lastRead.suratNamaLatin} • Ayat {lastRead.ayatNomor}
                 </p>
               </div>
             </div>
-            <span style={{ color: "var(--accent)" }} className="text-sm font-medium">
+            <span style={{ color: "var(--accent)" }} className="shrink-0 text-xs font-medium sm:text-sm">
               Lanjutkan →
             </span>
           </Link>
         )}
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {MENU_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
@@ -246,34 +246,32 @@ export default function HomeMenuClient() {
                   backgroundColor: "var(--bg-card)",
                   borderColor: "var(--border-subtle)",
                 }}
-                className="group flex flex-col justify-between gap-4 rounded-2xl border p-5 transition hover:opacity-90"
+                className="group flex flex-col justify-between gap-2 rounded-xl border p-3 transition hover:opacity-90 sm:p-3.5"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
                   <span
                     style={{
                       backgroundColor: "var(--bg-surface)",
                       color: "var(--accent)",
                     }}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-4 w-4" />
                   </span>
-                </div>
-
-                <div>
                   <h2
                     style={{ color: "var(--text-primary)" }}
-                    className="text-base font-semibold"
+                    className="text-xs font-semibold leading-tight sm:text-sm"
                   >
                     {item.title}
                   </h2>
-                  <p
-                    style={{ color: "var(--text-muted)" }}
-                    className="mt-1 text-xs leading-relaxed"
-                  >
-                    {item.description}
-                  </p>
                 </div>
+
+                <p
+                  style={{ color: "var(--text-muted)" }}
+                  className="line-clamp-2 text-[11px] leading-snug"
+                >
+                  {item.description}
+                </p>
               </Link>
             );
           })}

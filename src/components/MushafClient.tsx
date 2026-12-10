@@ -259,30 +259,61 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             : "mx-auto w-full max-w-[800px] px-4 py-6 sm:px-6 sm:py-8"
         }
       >
-        <section
-          style={{
-            backgroundColor: "var(--bg-card)",
-            borderColor: "var(--border-subtle)",
-          }}
-          className="mb-4 space-y-3 rounded-2xl border p-4 sm:px-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p
-                style={{ color: "var(--accent)" }}
-                className="text-xs font-semibold uppercase tracking-widest"
-              >
-                Mushaf Madinah • Murojaah
-              </p>
-              <h2 style={{ color: "var(--text-primary)" }} className="mt-0.5 text-lg font-bold">
-                Halaman {activePage} dari {TOTAL_MUSHAF_PAGES}{" "}
-                <span style={{ color: "var(--text-muted)" }} className="text-sm font-normal">
-                  • Juz {currentJuz}
-                </span>
-              </h2>
+        <section className="mb-4 space-y-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search
+                style={{ color: "var(--text-muted)" }}
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+              />
+              <input
+                type="search"
+                value={surahQuery}
+                onChange={(e) => setSurahQuery(e.target.value)}
+                placeholder="Cari surat untuk lompat ke halamannya (mis. Yasin, Al-Mulk, 36)..."
+                aria-label="Cari nama surat di Mushaf"
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)",
+                }}
+                className="w-full rounded-xl border py-2.5 pl-10 pr-4 text-sm focus:outline-none"
+              />
+              {matchingSurahs.length > 0 && (
+                <div
+                  style={{
+                    backgroundColor: "var(--bg-card)",
+                    borderColor: "var(--border-subtle)",
+                  }}
+                  className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border shadow-lg"
+                >
+                  {matchingSurahs.map((s) => (
+                    <button
+                      key={s.nomor}
+                      type="button"
+                      onClick={() => {
+                        goToPage(s.page);
+                        setSurahQuery("");
+                      }}
+                      style={{
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                      className="flex w-full items-center justify-between border-b px-3.5 py-2 text-left text-xs transition last:border-b-0 hover:opacity-80"
+                    >
+                      <span className="font-medium">
+                        {s.nomor}. {s.nama}
+                      </span>
+                      <span style={{ color: "var(--accent)" }} className="font-semibold">
+                        Hal {s.page} →
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
               <select
                 aria-label="Pilih Juz"
                 value={currentJuz}
@@ -293,11 +324,11 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                   if (selected) goToPage(selected.page);
                 }}
                 style={{
-                  backgroundColor: "var(--bg-surface)",
+                  backgroundColor: "var(--bg-card)",
                   borderColor: "var(--border-subtle)",
                   color: "var(--text-primary)",
                 }}
-                className="rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none"
+                className="rounded-xl border px-3 py-2.5 text-xs font-medium focus:outline-none"
               >
                 {JUZ_START_PAGES.map((j) => (
                   <option key={j.juz} value={j.juz} className="text-stone-900">
@@ -311,11 +342,11 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                 value={activePage}
                 onChange={(e) => goToPage(Number(e.target.value))}
                 style={{
-                  backgroundColor: "var(--bg-surface)",
+                  backgroundColor: "var(--bg-card)",
                   borderColor: "var(--border-subtle)",
                   color: "var(--text-primary)",
                 }}
-                className="rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none"
+                className="rounded-xl border px-3 py-2.5 text-xs font-medium focus:outline-none"
               >
                 {Array.from({ length: TOTAL_MUSHAF_PAGES }, (_, idx) => idx + 1).map(
                   (p) => (
@@ -328,62 +359,22 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             </div>
           </div>
 
-          <div className="relative">
-            <Search
-              style={{ color: "var(--text-muted)" }}
-              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
-            />
-            <input
-              type="search"
-              value={surahQuery}
-              onChange={(e) => setSurahQuery(e.target.value)}
-              placeholder="Cari nama surat untuk lompat ke halamannya (mis. Yasin, Al-Mulk, 36)..."
-              aria-label="Cari nama surat di Mushaf"
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                borderColor: "var(--border-subtle)",
-                color: "var(--text-primary)",
-              }}
-              className="w-full rounded-xl border py-2 pl-9 pr-3 text-xs focus:outline-none"
-            />
-            {matchingSurahs.length > 0 && (
-              <div
-                style={{
-                  backgroundColor: "var(--bg-card)",
-                  borderColor: "var(--border-subtle)",
-                }}
-                className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border shadow-lg"
-              >
-                {matchingSurahs.map((s) => (
-                  <button
-                    key={s.nomor}
-                    type="button"
-                    onClick={() => {
-                      goToPage(s.page);
-                      setSurahQuery("");
-                    }}
-                    style={{
-                      borderColor: "var(--border-subtle)",
-                      color: "var(--text-primary)",
-                    }}
-                    className="flex w-full items-center justify-between border-b px-3.5 py-2 text-left text-xs transition last:border-b-0 hover:opacity-80"
-                  >
-                    <span className="font-medium">
-                      {s.nomor}. {s.nama}
-                    </span>
-                    <span style={{ color: "var(--accent)" }} className="font-semibold">
-                      Hal {s.page} →
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
           <div
-            style={{ borderColor: "var(--border-subtle)" }}
-            className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+            style={{
+              backgroundColor: "var(--bg-card)",
+              borderColor: "var(--border-subtle)",
+            }}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5"
           >
+            <div className="flex flex-wrap items-center gap-2">
+              <span style={{ color: "var(--text-primary)" }} className="text-xs font-semibold">
+                Halaman {activePage} dari {TOTAL_MUSHAF_PAGES}
+              </span>
+              <span style={{ color: "var(--text-muted)" }} className="text-xs">
+                • Juz {currentJuz}
+              </span>
+            </div>
+
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -400,7 +391,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                         color: "var(--text-primary)",
                       }
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition"
               >
                 {isMemorizeMode ? (
                   <EyeOff className="h-3.5 w-3.5" />
@@ -425,7 +416,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                         color: "var(--text-muted)",
                       }
                 }
-                className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+                className="rounded-lg px-2.5 py-1.5 text-xs font-medium transition"
               >
                 Warna Tajwid
               </button>
@@ -443,52 +434,52 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                         color: "var(--text-muted)",
                       }
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition"
               >
                 <Lightbulb className="h-3.5 w-3.5" />
                 <span>Layar Nyala</span>
               </button>
-            </div>
 
-            <div
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                borderColor: "var(--border-subtle)",
-              }}
-              className="flex items-center rounded-lg border p-0.5"
-              role="group"
-              aria-label="Ukuran font Arab"
-            >
-              <button
-                type="button"
-                onClick={() => dispatch(decreaseFontScale())}
-                disabled={fontScale === "sm"}
-                aria-label="Perkecil teks Arab"
-                style={{ color: "var(--text-primary)" }}
-                className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
+              <div
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  borderColor: "var(--border-subtle)",
+                }}
+                className="flex items-center rounded-lg border p-0.5"
+                role="group"
+                aria-label="Ukuran font Arab"
               >
-                A-
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch(resetFontScale())}
-                disabled={fontScale === "md"}
-                aria-label="Ukuran teks Arab default"
-                style={{ color: "var(--text-muted)" }}
-                className="rounded-md px-1.5 py-1 text-[11px] font-medium disabled:opacity-35"
-              >
-                Default
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch(increaseFontScale())}
-                disabled={fontScale === "xl"}
-                aria-label="Perbesar teks Arab"
-                style={{ color: "var(--text-primary)" }}
-                className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
-              >
-                A+
-              </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch(decreaseFontScale())}
+                  disabled={fontScale === "sm"}
+                  aria-label="Perkecil teks Arab"
+                  style={{ color: "var(--text-primary)" }}
+                  className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
+                >
+                  A-
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch(resetFontScale())}
+                  disabled={fontScale === "md"}
+                  aria-label="Ukuran teks Arab default"
+                  style={{ color: "var(--text-muted)" }}
+                  className="rounded-md px-1.5 py-1 text-[11px] font-medium disabled:opacity-35"
+                >
+                  Default
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch(increaseFontScale())}
+                  disabled={fontScale === "xl"}
+                  aria-label="Perbesar teks Arab"
+                  style={{ color: "var(--text-primary)" }}
+                  className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
+                >
+                  A+
+                </button>
+              </div>
             </div>
           </div>
         </section>
