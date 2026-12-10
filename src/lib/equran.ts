@@ -77,3 +77,39 @@ export async function getSuratById(id: string | number): Promise<SuratDetail> {
   }
   return detail;
 }
+
+interface TafsirApiData {
+  tafsir?: Array<{
+    ayat: number;
+    teks: string;
+  }>;
+}
+
+const tafsirCache = new Map<number, Record<number, string>>();
+
+export async function getTafsirById(
+  id: number,
+  signal?: AbortSignal
+): Promise<Record<number, string>> {
+  const cached = tafsirCache.get(id);
+  if (cached) return cached;
+
+  const res = await fetch(`${BASE_URL}/tafsir/${id}`, { signal });
+  if (!res.ok) {
+    throw new Error(`Gagal memuat tafsir surat ${id} (${res.status})`);
+  }
+
+  const json = (await res.json()) as ApiResponse<TafsirApiData>;
+  const list = json.data?.tafsir;
+  if (!Array.isArray(list)) {
+    throw new Error(`Data tafsir surat ${id} tidak valid`);
+  }
+
+  const mapped: Record<number, string> = {};
+  for (const item of list) {
+    mapped[item.ayat] = item.teks;
+  }
+
+  tafsirCache.set(id, mapped);
+  return mapped;
+}

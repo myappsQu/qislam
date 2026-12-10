@@ -18,6 +18,8 @@ interface BookReaderProps {
   showTranslation: boolean;
   showTajweed?: boolean;
   tajweedMap?: Record<number, string>;
+  showTafsir?: boolean;
+  tafsirMap?: Record<number, string>;
   qari: QariCode;
   playingTarget: number | "full" | null;
   markedAyat: number | null;
@@ -42,6 +44,8 @@ export default function BookReader({
   showTranslation,
   showTajweed = false,
   tajweedMap,
+  showTafsir = false,
+  tafsirMap,
   qari,
   playingTarget,
   markedAyat,
@@ -127,6 +131,8 @@ export default function BookReader({
               showTranslation={showTranslation}
               showTajweed={showTajweed}
               tajweedText={tajweedMap?.[ayat.nomorAyat]}
+              showTafsir={showTafsir}
+              tafsirText={tafsirMap?.[ayat.nomorAyat]}
               isPlaying={playingTarget === ayat.nomorAyat}
               isMarked={markedAyat === ayat.nomorAyat}
               isBookmarked={bookmarkedAyats?.has(ayat.nomorAyat) ?? false}

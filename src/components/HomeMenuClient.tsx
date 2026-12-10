@@ -4,6 +4,9 @@ import Link from "next/link";
 import {
   BookMarked,
   BookOpen,
+  Calculator,
+  CalendarDays,
+  CircleDot,
   Clock,
   Compass,
   GraduationCap,
@@ -11,6 +14,7 @@ import {
   Heart,
   ListChecks,
   Settings,
+  Sparkles,
   Sun,
 } from "lucide-react";
 import { useAppSelector } from "@/store/hooks";
@@ -72,6 +76,34 @@ const MENU_ITEMS = [
     title: "Arah Kiblat",
     description: "Penunjuk arah kiblat berdasarkan lokasi perangkat.",
     icon: Compass,
+    ready: true,
+  },
+  {
+    href: "/tasbih",
+    title: "Tasbih Digital",
+    description: "Penghitung dzikir target 33x/99x/bebas dengan efek getar.",
+    icon: CircleDot,
+    ready: true,
+  },
+  {
+    href: "/asmaul-husna",
+    title: "Asmaul Husna",
+    description: "99 Nama Allah lengkap dengan Arab, latin, dan artinya.",
+    icon: Sparkles,
+    ready: true,
+  },
+  {
+    href: "/kalender",
+    title: "Kalender Hijriah",
+    description: "Tanggal Hijriah hari ini & jadwal puasa sunnah.",
+    icon: CalendarDays,
+    ready: true,
+  },
+  {
+    href: "/zakat",
+    title: "Kalkulator Zakat",
+    description: "Hitung Zakat Penghasilan, Maal, dan Fitrah.",
+    icon: Calculator,
     ready: true,
   },
   {

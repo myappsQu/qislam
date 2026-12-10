@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import type { Ayat, QariCode, SuratDetail, SuratSummary } from "@/lib/equran";
+import { getTafsirById, type Ayat, type QariCode, type SuratDetail, type SuratSummary } from "@/lib/equran";
 import { findPageIndexForAyat, paginateAyats } from "@/lib/pagination";
 import { getSurahTajweed } from "@/lib/tajweed-parser";
 import { useQuranAudio } from "@/hooks/useQuranAudio";
@@ -49,6 +49,8 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
   } = useAppSelector((state) => state.reader);
 
   const [tajweedMap, setTajweedMap] = useState<Record<number, string> | undefined>(undefined);
+  const [showTafsir, setShowTafsir] = useState(false);
+  const [tafsirMap, setTafsirMap] = useState<Record<number, string> | undefined>(undefined);
 
   const pages = useMemo(() => paginateAyats(surat.ayat, ayatsPerPage), [surat.ayat, ayatsPerPage]);
   const [pageIndex, setPageIndex] = useState(0);
@@ -151,6 +153,21 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
       });
     return () => controller.abort();
   }, [showTajweed, surat.nomor]);
+
+  useEffect(() => {
+    if (!showTafsir) return;
+    const controller = new AbortController();
+    getTafsirById(surat.nomor, controller.signal)
+      .then((map) => {
+        if (!controller.signal.aborted) {
+          setTafsirMap(map);
+        }
+      })
+      .catch(() => {
+        // Ignore tafsir error when offline
+      });
+    return () => controller.abort();
+  }, [showTafsir, surat.nomor]);
 
   const handleMarkLastRead = (ayatNomor: number) => {
     if (markedAyat === ayatNomor) {
@@ -292,6 +309,19 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
             >
               Warna Tajwid
             </button>
+            <button
+              type="button"
+              onClick={() => setShowTafsir((prev) => !prev)}
+              aria-pressed={showTafsir}
+              style={
+                showTafsir
+                  ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                  : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+              }
+              className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+            >
+              Tafsir Kemenag
+            </button>
             {fullAudioUrl && (
               <button
                 type="button"
@@ -348,6 +378,8 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
             showTranslation={showTranslation}
             showTajweed={showTajweed}
             tajweedMap={tajweedMap}
+            showTafsir={showTafsir}
+            tafsirMap={tafsirMap}
             qari={qari}
             playingTarget={playingTarget}
             markedAyat={markedAyat}
@@ -374,6 +406,8 @@ export default function SuratReaderClient({ surat, suratList }: SuratReaderClien
                 showTranslation={showTranslation}
                 showTajweed={showTajweed}
                 tajweedText={tajweedMap?.[ayat.nomorAyat]}
+                showTafsir={showTafsir}
+                tafsirText={tafsirMap?.[ayat.nomorAyat]}
                 isPlaying={playingTarget === ayat.nomorAyat}
                 isMarked={markedAyat === ayat.nomorAyat}
                 isBookmarked={bookmarkedAyats.has(ayat.nomorAyat)}

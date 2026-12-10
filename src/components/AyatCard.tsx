@@ -20,6 +20,8 @@ interface AyatCardProps {
   showTranslation: boolean;
   showTajweed?: boolean;
   tajweedText?: string | null;
+  showTafsir?: boolean;
+  tafsirText?: string | null;
   isPlaying: boolean;
   isMarked: boolean;
   isBookmarked?: boolean;
@@ -35,6 +37,8 @@ export default function AyatCard({
   showTranslation,
   showTajweed = false,
   tajweedText,
+  showTafsir = false,
+  tafsirText,
   isPlaying,
   isMarked,
   isBookmarked = false,
@@ -170,6 +174,28 @@ export default function AyatCard({
             >
               {ayat.teksIndonesia}
             </p>
+          )}
+          {showTafsir && tafsirText && (
+            <div
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+              }}
+              className="mt-3 rounded-xl border p-3.5"
+            >
+              <p
+                style={{ color: "var(--accent)" }}
+                className="mb-1 text-[11px] font-semibold uppercase tracking-wider"
+              >
+                Tafsir Kemenag RI
+              </p>
+              <p
+                style={{ color: "var(--text-muted)" }}
+                className="text-xs leading-relaxed whitespace-pre-line"
+              >
+                {tafsirText}
+              </p>
+            </div>
           )}
         </div>
       )}
