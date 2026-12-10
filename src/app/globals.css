@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="sepia"] {
+  --bg-page: #FAF6EE;
+  --bg-surface: #F4EFE4;
+  --bg-card: #FFFDF8;
+  --text-primary: #1F2937;
+  --text-muted: #6B5E4A;
+  --accent: #8C7A5B;
+  --accent-contrast: #FFFFFF;
+  --border-subtle: #E6DEC8;
+}
+
+[data-theme="light"] {
+  --bg-page: #FFFFFF;
+  --bg-surface: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --text-primary: #1F2937;
+  --text-muted: #64748B;
+  --accent: #0D9488;
+  --accent-contrast: #FFFFFF;
+  --border-subtle: #E2E8F0;
+}
+
+[data-theme="dark"] {
+  --bg-page: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-card: #162033;
+  --text-primary: #E2E8F0;
+  --text-muted: #94A3B8;
+  --accent: #D4AF37;
+  --accent-contrast: #0F172A;
+  --border-subtle: #293548;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-sans-ui), system-ui, sans-serif;
+  --font-arabic: var(--font-arabic-quran), "Amiri", serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans-ui), system-ui, sans-serif;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic-quran), "Amiri", serif;
+}
+
+@keyframes slideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-from-right {
+  animation: slideFromRight 200ms ease-out;
+}
+
+.animate-slide-from-left {
+  animation: slideFromLeft 200ms ease-out;
 }

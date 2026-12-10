@@ -1,0 +1,210 @@
+"use client";
+
+import Link from "next/link";
+import { BookMarked, BookOpen, Clock, Compass, HandHeart, Settings } from "lucide-react";
+import { useAppSelector } from "@/store/hooks";
+import ThemeSwitcher from "./ThemeSwitcher";
+
+const MENU_ITEMS = [
+  {
+    href: "/surat",
+    title: "Baca Al-Qur'an",
+    description: "114 surat lengkap dengan Arab, latin, terjemahan, dan murottal.",
+    icon: BookOpen,
+    ready: true,
+  },
+  {
+    href: "/yasin-tahlil",
+    title: "Yasin & Tahlil",
+    description: "Bacaan Surat Yasin (83 ayat) dan rangkaian Tahlil lengkap.",
+    icon: BookMarked,
+    ready: true,
+  },
+  {
+    href: "/doa",
+    title: "Doa-Doa Harian",
+    description: "Kumpulan doa harian beserta arti dan dalilnya.",
+    icon: HandHeart,
+    ready: true,
+  },
+  {
+    href: "/jadwal-sholat",
+    title: "Jadwal Sholat",
+    description: "Jadwal waktu sholat harian & bulanan sesuai wilayah Anda.",
+    icon: Clock,
+    ready: true,
+  },
+  {
+    href: "/kiblat",
+    title: "Arah Kiblat",
+    description: "Penunjuk arah kiblat berdasarkan lokasi perangkat.",
+    icon: Compass,
+    ready: true,
+  },
+  {
+    href: "/pengaturan",
+    title: "Pengaturan",
+    description: "Atur tema baca, ukuran font Arab, mode buku, dan qari.",
+    icon: Settings,
+    ready: true,
+  },
+];
+
+export default function HomeMenuClient() {
+  const lastRead = useAppSelector((state) => state.reader.lastRead);
+
+  return (
+    <div className="min-h-screen">
+      <header
+        style={{
+          backgroundColor: "var(--bg-page)",
+          borderColor: "var(--border-subtle)",
+        }}
+        className="sticky top-0 z-30 border-b"
+      >
+        <div className="mx-auto flex max-w-[800px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <span
+            style={{ color: "var(--text-primary)" }}
+            className="text-sm font-bold tracking-tight"
+          >
+            Al-Qur&apos;an Digital
+          </span>
+          <ThemeSwitcher />
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-[800px] px-4 py-8 sm:px-6 sm:py-10">
+        <section
+          style={{
+            backgroundColor: "var(--bg-card)",
+            borderColor: "var(--border-subtle)",
+          }}
+          className="relative mb-6 overflow-hidden rounded-2xl border p-6 sm:p-8"
+        >
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.04]"
+            aria-hidden="true"
+          >
+            <defs>
+              <pattern
+                id="home-arabesque"
+                width="48"
+                height="48"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M24 0L48 24L24 48L0 24Z M24 8L40 24L24 40L8 24Z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+                <circle cx="24" cy="24" r="4" fill="none" stroke="currentColor" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#home-arabesque)" />
+          </svg>
+
+          <div className="relative">
+            <p
+              style={{ color: "var(--accent)" }}
+              className="text-xs font-semibold uppercase tracking-widest"
+            >
+              Menu Utama
+            </p>
+            <h1
+              style={{ color: "var(--text-primary)" }}
+              className="mt-1.5 text-2xl font-bold sm:text-3xl"
+            >
+              Al-Qur&apos;an &amp; Ibadah Harian
+            </h1>
+            <p style={{ color: "var(--text-muted)" }} className="mt-1.5 text-sm">
+              Pilih menu di bawah untuk membaca Al-Qur&apos;an, doa harian, jadwal sholat, arah
+              kiblat, atau mengatur preferensi baca.
+            </p>
+          </div>
+        </section>
+
+        {lastRead && (
+          <Link
+            href={`/surat/${lastRead.suratNomor}#ayat-${lastRead.ayatNomor}`}
+            style={{
+              backgroundColor: "var(--bg-card)",
+              borderColor: "var(--accent)",
+            }}
+            className="mb-6 flex items-center justify-between gap-4 rounded-2xl border p-4 transition hover:opacity-90"
+          >
+            <div className="flex items-center gap-3">
+              <span
+                style={{
+                  backgroundColor: "var(--accent)",
+                  color: "var(--accent-contrast)",
+                }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+              >
+                <BookOpen className="h-5 w-5" />
+              </span>
+              <div>
+                <p
+                  style={{ color: "var(--accent)" }}
+                  className="text-xs font-semibold uppercase tracking-wider"
+                >
+                  Terakhir Dibaca
+                </p>
+                <p style={{ color: "var(--text-primary)" }} className="font-semibold">
+                  QS. {lastRead.suratNamaLatin} • Ayat {lastRead.ayatNomor}
+                </p>
+              </div>
+            </div>
+            <span style={{ color: "var(--accent)" }} className="text-sm font-medium">
+              Lanjutkan →
+            </span>
+          </Link>
+        )}
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {MENU_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                }}
+                className="group flex flex-col justify-between gap-4 rounded-2xl border p-5 transition hover:opacity-90"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    style={{
+                      backgroundColor: "var(--bg-surface)",
+                      color: "var(--accent)",
+                    }}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                </div>
+
+                <div>
+                  <h2
+                    style={{ color: "var(--text-primary)" }}
+                    className="text-base font-semibold"
+                  >
+                    {item.title}
+                  </h2>
+                  <p
+                    style={{ color: "var(--text-muted)" }}
+                    className="mt-1 text-xs leading-relaxed"
+                  >
+                    {item.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </main>
+    </div>
+  );
+}

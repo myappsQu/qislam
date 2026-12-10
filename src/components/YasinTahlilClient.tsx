@@ -1,0 +1,349 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import type { QariCode, SuratDetail } from "@/lib/equran";
+import { TAHLIL_ITEMS } from "@/data/tahlil";
+import { useQuranAudio } from "@/hooks/useQuranAudio";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  decreaseFontScale,
+  increaseFontScale,
+  setLastRead,
+  setQari,
+  toggleLatin,
+  toggleTranslation,
+  type FontScale,
+} from "@/store/readerSlice";
+import AyahNumberFrame from "./AyahNumberFrame";
+import AyatCard from "./AyatCard";
+import FloatingAudioPlayer from "./FloatingAudioPlayer";
+import ThemeSwitcher from "./ThemeSwitcher";
+
+const ARABIC_SIZE_CLASS: Record<FontScale, string> = {
+  sm: "text-2xl leading-[2.4]",
+  md: "text-3xl leading-[2.5]",
+  lg: "text-4xl leading-[2.6]",
+  xl: "text-5xl leading-[2.7]",
+};
+
+interface YasinTahlilClientProps {
+  yasin: SuratDetail;
+}
+
+export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
+  const dispatch = useAppDispatch();
+  const { fontScale, showLatin, showTranslation, qari, lastRead } = useAppSelector(
+    (state) => state.reader
+  );
+
+  const [activeTab, setActiveTab] = useState<"yasin" | "tahlil">("yasin");
+  const { playingTarget, play, stop } = useQuranAudio(yasin.ayat, qari);
+
+  const markedAyat =
+    lastRead && lastRead.suratNomor === yasin.nomor ? lastRead.ayatNomor : null;
+
+  const handleMarkLastRead = (ayatNomor: number) => {
+    dispatch(
+      setLastRead({
+        suratNomor: yasin.nomor,
+        suratNamaLatin: yasin.namaLatin,
+        ayatNomor,
+      })
+    );
+  };
+
+  return (
+    <div className="min-h-screen">
+      <header
+        style={{
+          backgroundColor: "var(--bg-page)",
+          borderColor: "var(--border-subtle)",
+        }}
+        className="sticky top-0 z-30 border-b"
+      >
+        <div className="mx-auto flex max-w-[800px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link
+            href="/"
+            style={{ color: "var(--text-primary)" }}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold transition hover:opacity-80"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Menu Utama</span>
+          </Link>
+
+          <div className="flex items-center gap-2">
+            <div
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+              }}
+              className="flex items-center rounded-lg border p-0.5"
+              role="group"
+              aria-label="Ukuran font Arab"
+            >
+              <button
+                type="button"
+                onClick={() => dispatch(decreaseFontScale())}
+                disabled={fontScale === "sm"}
+                aria-label="Perkecil teks Arab"
+                style={{ color: "var(--text-primary)" }}
+                className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
+              >
+                A-
+              </button>
+              <button
+                type="button"
+                onClick={() => dispatch(increaseFontScale())}
+                disabled={fontScale === "xl"}
+                aria-label="Perbesar teks Arab"
+                style={{ color: "var(--text-primary)" }}
+                className="rounded-md px-2 py-1 text-xs font-semibold disabled:opacity-35"
+              >
+                A+
+              </button>
+            </div>
+            <ThemeSwitcher />
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-[800px] px-4 pt-6 pb-32 sm:px-6 sm:pt-8">
+        <section
+          style={{
+            backgroundColor: "var(--bg-card)",
+            borderColor: "var(--border-subtle)",
+          }}
+          className="mb-6 rounded-2xl border p-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p
+                style={{ color: "var(--accent)" }}
+                className="text-xs font-semibold uppercase tracking-widest"
+              >
+                Bacaan Pilihan
+              </p>
+              <h1
+                style={{ color: "var(--text-primary)" }}
+                className="mt-1 text-2xl font-bold sm:text-3xl"
+              >
+                Yasin &amp; Tahlil
+              </h1>
+              <p style={{ color: "var(--text-muted)" }} className="mt-1 text-xs">
+                Surat Yasin ({yasin.jumlahAyat} ayat) dan rangkaian bacaan Tahlil lengkap.
+              </p>
+            </div>
+            <p
+              dir="rtl"
+              lang="ar"
+              style={{ color: "var(--text-primary)" }}
+              className="font-arabic text-4xl"
+            >
+              {yasin.nama}
+            </p>
+          </div>
+
+          <div
+            style={{ borderColor: "var(--border-subtle)" }}
+            className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4"
+          >
+            <div
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+              }}
+              className="inline-flex rounded-xl border p-1"
+              role="tablist"
+              aria-label="Pilih bacaan"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "yasin"}
+                onClick={() => setActiveTab("yasin")}
+                style={
+                  activeTab === "yasin"
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : { color: "var(--text-muted)" }
+                }
+                className="rounded-lg px-4 py-1.5 text-xs font-semibold transition"
+              >
+                Surat Yasin
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "tahlil"}
+                onClick={() => setActiveTab("tahlil")}
+                style={
+                  activeTab === "tahlil"
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : { color: "var(--text-muted)" }
+                }
+                className="rounded-lg px-4 py-1.5 text-xs font-semibold transition"
+              >
+                Bacaan Tahlil
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => dispatch(toggleLatin())}
+                style={
+                  showLatin
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+                }
+                className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+              >
+                Latin
+              </button>
+              <button
+                type="button"
+                onClick={() => dispatch(toggleTranslation())}
+                style={
+                  showTranslation
+                    ? { backgroundColor: "var(--accent)", color: "var(--accent-contrast)" }
+                    : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+                }
+                className="rounded-lg px-3 py-1.5 text-xs font-medium transition"
+              >
+                Arti
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {activeTab === "yasin" ? (
+          <>
+            <div
+              style={{
+                backgroundColor: "var(--bg-card)",
+                borderColor: "var(--border-subtle)",
+              }}
+              className="mb-6 rounded-2xl border py-5 text-center"
+            >
+              <p
+                dir="rtl"
+                lang="ar"
+                style={{ color: "var(--text-primary)" }}
+                className="font-arabic text-3xl"
+              >
+                بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+              </p>
+            </div>
+
+            <div
+              style={{
+                backgroundColor: "var(--bg-card)",
+                borderColor: "var(--border-subtle)",
+              }}
+              className="rounded-2xl border px-5 sm:px-8"
+            >
+              {yasin.ayat.map((ayat, index) => (
+                <AyatCard
+                  key={ayat.nomorAyat}
+                  ayat={ayat}
+                  fontScale={fontScale}
+                  showLatin={showLatin}
+                  showTranslation={showTranslation}
+                  isPlaying={playingTarget === ayat.nomorAyat}
+                  isMarked={markedAyat === ayat.nomorAyat}
+                  onTogglePlay={() => play(ayat.audio[qari], ayat.nomorAyat, index + 1)}
+                  onMarkLastRead={() => handleMarkLastRead(ayat.nomorAyat)}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="space-y-4">
+            {TAHLIL_ITEMS.map((item) => (
+              <article
+                key={item.id}
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                }}
+                className="rounded-2xl border p-5 sm:p-6"
+              >
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <AyahNumberFrame number={item.id} />
+                    <h2
+                      style={{ color: "var(--text-primary)" }}
+                      className="text-sm font-semibold sm:text-base"
+                    >
+                      {item.title}
+                    </h2>
+                  </div>
+
+                  {item.repeat && (
+                    <span
+                      style={{
+                        backgroundColor: "var(--bg-surface)",
+                        color: "var(--accent)",
+                        borderColor: "var(--border-subtle)",
+                      }}
+                      className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
+                    >
+                      Dibaca {item.repeat}
+                    </span>
+                  )}
+                </div>
+
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  style={{ color: "var(--text-primary)" }}
+                  className={`font-arabic text-right ${ARABIC_SIZE_CLASS[fontScale]}`}
+                >
+                  {item.arabic}
+                </p>
+
+                {(showLatin || showTranslation) && (
+                  <div className="mt-4 space-y-1.5">
+                    {showLatin && (
+                      <p
+                        style={{ color: "var(--accent)" }}
+                        className="text-sm font-medium leading-relaxed"
+                      >
+                        {item.latin}
+                      </p>
+                    )}
+                    {showTranslation && (
+                      <p
+                        style={{ color: "var(--text-muted)" }}
+                        className="text-sm leading-relaxed"
+                      >
+                        {item.translation}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </main>
+
+      {activeTab === "yasin" && (
+        <FloatingAudioPlayer
+          suratNamaLatin={yasin.namaLatin}
+          ayatList={yasin.ayat}
+          qari={qari}
+          playingTarget={playingTarget}
+          onPlayAyat={(ayat, index) => play(ayat.audio[qari], ayat.nomorAyat, index + 1)}
+          onPlayFull={() => play(yasin.audioFull[qari], "full")}
+          onPause={stop}
+          onChangeQari={(nextQari: QariCode) => {
+            stop();
+            dispatch(setQari(nextQari));
+          }}
+        />
+      )}
+    </div>
+  );
+}
