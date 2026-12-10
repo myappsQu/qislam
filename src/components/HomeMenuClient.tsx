@@ -25,6 +25,13 @@ const MENU_ITEMS = [
     ready: true,
   },
   {
+    href: "/mushaf",
+    title: "Mushaf 604 Halaman",
+    description: "Tampilan per halaman & Juz untuk murojaah hafidz + uji hafalan.",
+    icon: BookMarked,
+    ready: true,
+  },
+  {
     href: "/yasin-tahlil",
     title: "Yasin & Tahlil",
     description: "Bacaan Surat Yasin (83 ayat) dan rangkaian Tahlil lengkap.",

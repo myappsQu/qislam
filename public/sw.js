@@ -11,6 +11,7 @@ const APP_SHELL = [
   "/jadwal-sholat",
   "/kiblat",
   "/yasin-tahlil",
+  "/mushaf",
   "/bookmark",
   "/pengaturan",
 ];
