@@ -1,8 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, Home, Lightbulb, List } from "lucide-react";
+import { BookOpen, ChevronDown, ChevronUp, Home, Lightbulb, List } from "lucide-react";
 import type { SuratSummary } from "@/lib/equran";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -30,6 +31,9 @@ export default function ReaderHeader({
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { fontScale, viewMode, keepScreenOn } = useAppSelector((state) => state.reader);
+  const [isControlsHidden, setIsControlsHidden] = useState(false);
+
+  const currentSurat = suratList.find((s) => s.nomor === currentSuratNomor);
 
   return (
     <header
@@ -39,9 +43,9 @@ export default function ReaderHeader({
       }}
       className="sticky top-0 z-30 border-b"
     >
-      <div className="mx-auto flex max-w-[800px] flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-start">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-initial">
+      <div className="mx-auto max-w-[800px] px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 text-xs">
             <Link
               href="/"
               aria-label="Kembali ke Menu Utama"
@@ -56,49 +60,84 @@ export default function ReaderHeader({
               <Home className="h-3.5 w-3.5" />
             </Link>
 
-            <select
-              aria-label="Pilih Surah"
-              value={currentSuratNomor}
-              onChange={(e) => router.push(`/surat/${e.target.value}`)}
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                color: "var(--text-primary)",
-                borderColor: "var(--border-subtle)",
-              }}
-              className="min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none sm:max-w-[165px] sm:flex-initial"
-            >
-              {suratList.map((s) => (
-                <option key={s.nomor} value={s.nomor}>
-                  {s.nomor}. {s.namaLatin}
-                </option>
-              ))}
-            </select>
-
-            <select
-              aria-label="Pilih Ayat"
-              defaultValue=""
-              onChange={(e) => {
-                const num = Number(e.target.value);
-                if (num >= 1) onJumpToAyat(num);
-              }}
-              style={{
-                backgroundColor: "var(--bg-surface)",
-                color: "var(--text-primary)",
-                borderColor: "var(--border-subtle)",
-              }}
-              className="shrink-0 rounded-lg border px-2 py-1.5 text-xs font-medium focus:outline-none"
-            >
-              <option value="" disabled>
-                Ayat (1–{jumlahAyat})
-              </option>
-              {Array.from({ length: jumlahAyat }, (_, i) => i + 1).map((num) => (
-                <option key={num} value={num}>
-                  Ayat {num}
-                </option>
-              ))}
-            </select>
+            <span style={{ color: "var(--text-primary)" }} className="truncate font-semibold">
+              {currentSuratNomor}. {currentSurat?.namaLatin ?? "Surat"}
+            </span>
+            <span style={{ color: "var(--text-muted)" }} className="shrink-0">
+              • {jumlahAyat} Ayat
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsControlsHidden((prev) => !prev)}
+            aria-expanded={!isControlsHidden}
+            style={{
+              backgroundColor: "var(--bg-surface)",
+              borderColor: "var(--border-subtle)",
+              color: "var(--text-primary)",
+            }}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition hover:opacity-85"
+          >
+            {isControlsHidden ? (
+              <>
+                <span>Tampilkan Kontrol</span>
+                <ChevronDown className="h-3.5 w-3.5" />
+              </>
+            ) : (
+              <>
+                <span>Sembunyikan</span>
+                <ChevronUp className="h-3.5 w-3.5" />
+              </>
+            )}
+          </button>
         </div>
+
+        {!isControlsHidden && (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex w-full items-center gap-1.5 sm:w-auto">
+              <select
+                aria-label="Pilih Surah"
+                value={currentSuratNomor}
+                onChange={(e) => router.push(`/surat/${e.target.value}`)}
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  color: "var(--text-primary)",
+                  borderColor: "var(--border-subtle)",
+                }}
+                className="min-w-0 flex-1 rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none sm:max-w-[165px] sm:flex-initial"
+              >
+                {suratList.map((s) => (
+                  <option key={s.nomor} value={s.nomor}>
+                    {s.nomor}. {s.namaLatin}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Pilih Ayat"
+                defaultValue=""
+                onChange={(e) => {
+                  const num = Number(e.target.value);
+                  if (num >= 1) onJumpToAyat(num);
+                }}
+                style={{
+                  backgroundColor: "var(--bg-surface)",
+                  color: "var(--text-primary)",
+                  borderColor: "var(--border-subtle)",
+                }}
+                className="shrink-0 rounded-lg border px-2 py-1.5 text-xs font-medium focus:outline-none"
+              >
+                <option value="" disabled>
+                  Ayat (1–{jumlahAyat})
+                </option>
+                {Array.from({ length: jumlahAyat }, (_, i) => i + 1).map((num) => (
+                  <option key={num} value={num}>
+                    Ayat {num}
+                  </option>
+                ))}
+              </select>
+            </div>
 
         <div className="flex w-full flex-wrap items-center gap-1.5 sm:w-auto sm:justify-end">
           <div
@@ -220,7 +259,9 @@ export default function ReaderHeader({
           </button>
 
           <ThemeSwitcher />
+          </div>
         </div>
+        )}
       </div>
     </header>
   );
