@@ -316,7 +316,7 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
             backgroundColor: "var(--bg-page)",
             borderColor: "var(--border-subtle)",
           }}
-          className="sticky top-[57px] z-20 -mx-4 mb-4 border-b px-4 py-2.5 sm:-mx-6 sm:px-6"
+          className="sticky top-[55px] z-20 -mx-4 mb-4 border-b px-4 py-2.5 sm:-mx-6 sm:px-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
