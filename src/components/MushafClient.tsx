@@ -594,10 +594,10 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                     lang="ar"
                     style={{
                       color: "var(--text-primary)",
-                      lineHeight: 2.75,
-                      wordSpacing: "0.08em",
+                      lineHeight: 3.15,
+                      wordSpacing: "0.14em",
                     }}
-                    className={`font-arabic text-right sm:text-justify ${ARABIC_SIZE_CLASS[fontScale]}`}
+                    className={`font-arabic pt-1 text-right sm:text-justify ${ARABIC_SIZE_CLASS[fontScale]}`}
                   >
                     {group.ayahs.map((ayah) => {
                       const cleanText = showTajweed
