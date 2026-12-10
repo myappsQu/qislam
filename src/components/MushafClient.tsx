@@ -11,10 +11,12 @@ import {
   Eye,
   EyeOff,
   RefreshCw,
+  Search,
 } from "lucide-react";
 import {
   JUZ_START_PAGES,
   MUSHAF_PAGE_STORAGE_KEY,
+  SURAH_START_PAGES,
   TOTAL_MUSHAF_PAGES,
   getMushafPage,
   toArabicIndicNumber,
@@ -96,7 +98,16 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
   const [slideDirection, setSlideDirection] = useState<"left" | "right">("right");
   const [isMemorizeMode, setIsMemorizeMode] = useState(false);
   const [revealedAyahs, setRevealedAyahs] = useState<Set<number>>(() => new Set());
+  const [surahQuery, setSurahQuery] = useState("");
   const touchStartX = useRef<number | null>(null);
+
+  const matchingSurahs = useMemo(() => {
+    const q = surahQuery.trim().toLowerCase();
+    if (!q) return [];
+    return SURAH_START_PAGES.filter(
+      (s) => s.nama.toLowerCase().includes(q) || String(s.nomor) === q
+    ).slice(0, 8);
+  }, [surahQuery]);
 
   const activePage = requestedPage ?? pageData?.page ?? 1;
 
@@ -309,6 +320,58 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                 )}
               </select>
             </div>
+          </div>
+
+          <div className="relative">
+            <Search
+              style={{ color: "var(--text-muted)" }}
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              value={surahQuery}
+              onChange={(e) => setSurahQuery(e.target.value)}
+              placeholder="Cari nama surat untuk lompat ke halamannya (mis. Yasin, Al-Mulk, 36)..."
+              aria-label="Cari nama surat di Mushaf"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-primary)",
+              }}
+              className="w-full rounded-xl border py-2 pl-9 pr-3 text-xs focus:outline-none"
+            />
+            {matchingSurahs.length > 0 && (
+              <div
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                }}
+                className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border shadow-lg"
+              >
+                {matchingSurahs.map((s) => (
+                  <button
+                    key={s.nomor}
+                    type="button"
+                    onClick={() => {
+                      goToPage(s.page);
+                      setSurahQuery("");
+                    }}
+                    style={{
+                      borderColor: "var(--border-subtle)",
+                      color: "var(--text-primary)",
+                    }}
+                    className="flex w-full items-center justify-between border-b px-3.5 py-2 text-left text-xs transition last:border-b-0 hover:opacity-80"
+                  >
+                    <span className="font-medium">
+                      {s.nomor}. {s.nama}
+                    </span>
+                    <span style={{ color: "var(--accent)" }} className="font-semibold">
+                      Hal {s.page} →
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div
