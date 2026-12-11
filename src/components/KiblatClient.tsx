@@ -54,6 +54,20 @@ function getServerGeolocationSupported(): boolean {
   return true;
 }
 
+function getClientRequiresIosMotionPermission(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.DeviceOrientationEvent !== "undefined" &&
+    typeof (
+      window.DeviceOrientationEvent as unknown as DeviceOrientationConstructorWithPermission
+    ).requestPermission === "function"
+  );
+}
+
+function getServerRequiresIosMotionPermission(): boolean {
+  return false;
+}
+
 export default function KiblatClient({
   initialCoords = null,
   initialQibla = null,
@@ -74,6 +88,12 @@ export default function KiblatClient({
     subscribeNoop,
     getClientGeolocationSupported,
     getServerGeolocationSupported
+  );
+
+  const requiresIosMotionPermission = useSyncExternalStore(
+    subscribeNoop,
+    getClientRequiresIosMotionPermission,
+    getServerRequiresIosMotionPermission
   );
 
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(
@@ -99,6 +119,7 @@ export default function KiblatClient({
   const [fetchTrigger, setFetchTrigger] = useState<number>(0);
 
   const [deviceHeading, setDeviceHeading] = useState<number | null>(null);
+  const [iosSensorGranted, setIosSensorGranted] = useState(false);
   const [cityQuery, setCityQuery] = useState("");
 
   const hasInitialStateRef = useRef(hasInitialState);
@@ -270,26 +291,42 @@ export default function KiblatClient({
       | undefined;
 
     if (orientationCtor && typeof orientationCtor.requestPermission === "function") {
-      let requested = false;
-      const tryRequest = () => {
-        if (requested) return;
-        requested = true;
-        void orientationCtor
-          .requestPermission?.()
-          .then((res) => {
-            if (res === "granted") {
-              attachListeners();
-            }
-          })
-          .catch(() => {
-            requested = false;
-          });
+      let inFlight = false;
+      let granted = false;
+
+      const handleGesture = () => {
+        if (granted || inFlight) return;
+        inFlight = true;
+        try {
+          const maybePromise = orientationCtor.requestPermission?.();
+          if (maybePromise && typeof maybePromise.then === "function") {
+            void maybePromise
+              .then((res) => {
+                inFlight = false;
+                if (res === "granted") {
+                  granted = true;
+                  setIosSensorGranted(true);
+                  attachListeners();
+                  document.removeEventListener("click", handleGesture, true);
+                  document.removeEventListener("touchend", handleGesture, true);
+                }
+              })
+              .catch(() => {
+                inFlight = false;
+              });
+          } else {
+            inFlight = false;
+          }
+        } catch {
+          inFlight = false;
+        }
       };
 
-      tryRequest();
-      window.addEventListener("pointerdown", tryRequest, { once: true, passive: true });
+      document.addEventListener("click", handleGesture, { capture: true, passive: true });
+      document.addEventListener("touchend", handleGesture, { capture: true, passive: true });
       return () => {
-        window.removeEventListener("pointerdown", tryRequest);
+        document.removeEventListener("click", handleGesture, true);
+        document.removeEventListener("touchend", handleGesture, true);
         window.removeEventListener("deviceorientationabsolute", handleAbsoluteOrientation);
         window.removeEventListener("deviceorientation", handleOrientation);
       };
@@ -777,7 +814,9 @@ export default function KiblatClient({
                     ? Math.abs(((compassRotation + 540) % 360) - 180) <= 5
                       ? "Posisi perangkat sudah tepat menghadap Kiblat."
                       : "Putar perangkat Anda hingga panah KIBLAT menunjuk lurus ke atas (▲)."
-                    : `Hadapkan U (0°) ke utara sejati — Kiblat mengarah ke ${formatCardinalDirection(qibla.direction)} (${qibla.direction.toFixed(1)}° searah jarum jam dari Utara).`}
+                    : requiresIosMotionPermission && !iosSensorGranted
+                      ? "Ketuk kompas / layar sekali untuk mengaktifkan sensor arah iPhone."
+                      : `Hadapkan U (0°) ke utara sejati — Kiblat mengarah ke ${formatCardinalDirection(qibla.direction)} (${qibla.direction.toFixed(1)}° searah jarum jam dari Utara).`}
                 </p>
                 <p
                   style={{ color: "var(--text-muted)" }}

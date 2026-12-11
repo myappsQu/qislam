@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, RotateCcw, Vibrate } from "lucide-react";
+import { ArrowLeft, RotateCcw, Vibrate, Volume2 } from "lucide-react";
 import ThemeSwitcher from "./ThemeSwitcher";
 
 const PRESET_DZIKIR = [
@@ -21,21 +21,73 @@ export default function TasbihClient() {
   const [count, setCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [vibrateEnabled, setVibrateEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const selected =
     PRESET_DZIKIR.find((d) => d.id === selectedId) ?? PRESET_DZIKIR[0];
 
+  const triggerVibration = (pattern: number | number[]) => {
+    if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") {
+      return;
+    }
+    try {
+      navigator.vibrate(pattern);
+    } catch {
+      // Ignore vibration errors in restricted browsers
+    }
+  };
+
+  const playTapTone = (isTargetReached: boolean) => {
+    if (typeof window === "undefined") return;
+    try {
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new Ctx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === "suspended") {
+        void ctx.resume();
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = isTargetReached ? 880 : 520;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (isTargetReached ? 0.12 : 0.05));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (isTargetReached ? 0.12 : 0.05));
+    } catch {
+      // Ignore Web Audio errors
+    }
+  };
+
+  const handleToggleVibrate = () => {
+    const next = !vibrateEnabled;
+    setVibrateEnabled(next);
+    if (next) {
+      triggerVibration(18);
+    } else {
+      triggerVibration(0);
+    }
+  };
+
   const handleTap = () => {
     const nextCount = target > 0 && count >= target ? 1 : count + 1;
+    const reachedTarget = target > 0 && nextCount === target;
     setCount(nextCount);
     setTotalCount((prev) => prev + 1);
 
-    if (
-      vibrateEnabled &&
-      typeof navigator !== "undefined" &&
-      typeof navigator.vibrate === "function"
-    ) {
-      navigator.vibrate(target > 0 && nextCount === target ? [40, 30, 40] : 18);
+    if (vibrateEnabled) {
+      triggerVibration(reachedTarget ? [40, 30, 40] : 18);
+    }
+    if (soundEnabled) {
+      playTapTone(reachedTarget);
     }
   };
 
@@ -148,20 +200,37 @@ export default function TasbihClient() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => setVibrateEnabled((v) => !v)}
-              aria-pressed={vibrateEnabled}
-              style={
-                vibrateEnabled
-                  ? { backgroundColor: "var(--bg-surface)", color: "var(--accent)" }
-                  : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
-              }
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium"
-            >
-              <Vibrate className="h-3.5 w-3.5" />
-              <span>Getar {vibrateEnabled ? "Aktif" : "Mati"}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleToggleVibrate}
+                aria-pressed={vibrateEnabled}
+                style={
+                  vibrateEnabled
+                    ? { backgroundColor: "var(--bg-surface)", color: "var(--accent)" }
+                    : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium"
+              >
+                <Vibrate className="h-3.5 w-3.5" />
+                <span>Getar {vibrateEnabled ? "Aktif" : "Mati"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSoundEnabled((s) => !s)}
+                aria-pressed={soundEnabled}
+                style={
+                  soundEnabled
+                    ? { backgroundColor: "var(--bg-surface)", color: "var(--accent)" }
+                    : { backgroundColor: "var(--bg-surface)", color: "var(--text-muted)" }
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>Suara {soundEnabled ? "Aktif" : "Mati"}</span>
+              </button>
+            </div>
           </div>
         </section>
 
