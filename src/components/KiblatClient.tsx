@@ -8,7 +8,6 @@ import {
   Compass,
   LocateFixed,
   MapPin,
-  Navigation,
   RefreshCw,
 } from "lucide-react";
 import {
@@ -54,20 +53,6 @@ function getServerGeolocationSupported(): boolean {
   return true;
 }
 
-function getClientNeedsCompassPermission(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.DeviceOrientationEvent !== "undefined" &&
-    typeof (
-      window.DeviceOrientationEvent as unknown as DeviceOrientationConstructorWithPermission
-    ).requestPermission === "function"
-  );
-}
-
-function getServerNeedsCompassPermission(): boolean {
-  return false;
-}
-
 export default function KiblatClient({
   initialCoords = null,
   initialQibla = null,
@@ -88,12 +73,6 @@ export default function KiblatClient({
     subscribeNoop,
     getClientGeolocationSupported,
     getServerGeolocationSupported
-  );
-
-  const needsCompassPermission = useSyncExternalStore(
-    subscribeNoop,
-    getClientNeedsCompassPermission,
-    getServerNeedsCompassPermission
   );
 
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(
@@ -119,8 +98,6 @@ export default function KiblatClient({
   const [fetchTrigger, setFetchTrigger] = useState<number>(0);
 
   const [deviceHeading, setDeviceHeading] = useState<number | null>(null);
-  const [sensorPermissionGranted, setSensorPermissionGranted] = useState<boolean>(false);
-  const [sensorMessage, setSensorMessage] = useState<string | null>(null);
 
   const hasInitialStateRef = useRef(hasInitialState);
   const skipInitialFetchRef = useRef(Boolean(initialQibla || initialApiError));
@@ -240,9 +217,6 @@ export default function KiblatClient({
     if (typeof window === "undefined") {
       return;
     }
-    if (needsCompassPermission && !sensorPermissionGranted) {
-      return;
-    }
 
     const handleAbsoluteOrientation = (event: Event) => {
       const orientationEvent = event as WebkitDeviceOrientationEvent;
@@ -284,14 +258,48 @@ export default function KiblatClient({
       }
     };
 
-    window.addEventListener("deviceorientationabsolute", handleAbsoluteOrientation);
-    window.addEventListener("deviceorientation", handleOrientation);
+    const attachListeners = () => {
+      window.addEventListener("deviceorientationabsolute", handleAbsoluteOrientation);
+      window.addEventListener("deviceorientation", handleOrientation);
+    };
+
+    const orientationCtor = window.DeviceOrientationEvent as unknown as
+      | DeviceOrientationConstructorWithPermission
+      | undefined;
+
+    if (orientationCtor && typeof orientationCtor.requestPermission === "function") {
+      let requested = false;
+      const tryRequest = () => {
+        if (requested) return;
+        requested = true;
+        void orientationCtor
+          .requestPermission?.()
+          .then((res) => {
+            if (res === "granted") {
+              attachListeners();
+            }
+          })
+          .catch(() => {
+            requested = false;
+          });
+      };
+
+      tryRequest();
+      window.addEventListener("pointerdown", tryRequest, { once: true, passive: true });
+      return () => {
+        window.removeEventListener("pointerdown", tryRequest);
+        window.removeEventListener("deviceorientationabsolute", handleAbsoluteOrientation);
+        window.removeEventListener("deviceorientation", handleOrientation);
+      };
+    }
+
+    attachListeners();
 
     return () => {
       window.removeEventListener("deviceorientationabsolute", handleAbsoluteOrientation);
       window.removeEventListener("deviceorientation", handleOrientation);
     };
-  }, [needsCompassPermission, sensorPermissionGranted]);
+  }, []);
 
   const applyCoordinates = (latitude: number, longitude: number) => {
     geoSeqRef.current += 1;
@@ -346,39 +354,6 @@ export default function KiblatClient({
     setQibla(null);
     setIsLoadingQibla(true);
     setFetchTrigger((n) => n + 1);
-  };
-
-  const handleEnableCompassSensor = async () => {
-    setSensorMessage(null);
-    try {
-      const orientationCtor =
-        typeof window !== "undefined"
-          ? (window.DeviceOrientationEvent as unknown as
-              | DeviceOrientationConstructorWithPermission
-              | undefined)
-          : undefined;
-
-      if (!orientationCtor || typeof orientationCtor.requestPermission !== "function") {
-        setSensorMessage("Sensor kompas otomatis sudah siap digunakan pada perangkat ini.");
-        return;
-      }
-
-      const permission = await orientationCtor.requestPermission();
-      if (permission === "granted") {
-        setSensorPermissionGranted(true);
-        setSensorMessage(
-          "Sensor kompas aktif. Putar perangkat Anda untuk menyesuaikan arah kiblat."
-        );
-      } else {
-        setSensorMessage(
-          "Izin sensor kompas ditolak. Arah kiblat tetap ditampilkan relatif terhadap arah Utara."
-        );
-      }
-    } catch {
-      setSensorMessage(
-        "Gagal mengaktifkan sensor kompas. Pastikan halaman dibuka melalui HTTPS dan perangkat mendukung sensor orientasi."
-      );
-    }
   };
 
   const effectiveIsDetectingLocation = isDetectingLocation && geoSupported;
@@ -806,32 +781,6 @@ export default function KiblatClient({
                   </span>
                 </p>
               </div>
-
-              {needsCompassPermission && !sensorPermissionGranted && (
-                <button
-                  type="button"
-                  onClick={handleEnableCompassSensor}
-                  style={{
-                    backgroundColor: "var(--bg-surface)",
-                    borderColor: "var(--border-subtle)",
-                    color: "var(--text-primary)",
-                  }}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition hover:opacity-85"
-                >
-                  <Navigation style={{ color: "var(--accent)" }} className="h-3.5 w-3.5" />
-                  <span>Aktifkan Kompas Sensor</span>
-                </button>
-              )}
-
-              {sensorMessage && (
-                <p
-                  role="status"
-                  style={{ color: "var(--text-muted)" }}
-                  className="mt-3 text-center text-xs"
-                >
-                  {sensorMessage}
-                </p>
-              )}
             </div>
           </section>
         )}
