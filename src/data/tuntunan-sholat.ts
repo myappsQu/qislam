@@ -115,8 +115,8 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
     id: 8,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
-    title: "Takbiratul Ihram & Doa Iftitah",
-    stepNote: "Angkat kedua tangan sejajar bahu atau telinga, ucapkan Allāhu Akbar, lalu bersedekap dan baca doa iftitah.",
+    title: "Takbiratul Ihram & Doa Iftitah (Pilihan 1)",
+    stepNote: "Angkat kedua tangan sejajar bahu atau telinga, ucapkan Allāhu Akbar, lalu bersedekap dan baca salah satu doa iftitah.",
     arabic:
       "اَللهُ اَكْبَرُ ۝ اَللّٰهُمَّ بَاعِدْ بَيْنِيْ وَبَيْنَ خَطَايَايَ كَمَا بَاعَدْتَ بَيْنَ الْمَشْرِقِ وَالْمَغْرِبِ، اَللّٰهُمَّ نَقِّنِيْ مِنَ الْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْاَبْيَضُ مِنَ الدَّنَسِ، اَللّٰهُمَّ اغْسِلْ خَطَايَايَ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ",
     latin:
@@ -128,6 +128,19 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
     id: 9,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
+    title: "Doa Iftitah (Pilihan 2)",
+    stepNote: "Alternatif bacaan doa iftitah setelah Takbiratul Ihram.",
+    arabic:
+      "اَللّٰهُ اَكْبَرُ كَبِيْرًا وَالْحَمْدُ لِلّٰهِ كَثِيْرًا وَسُبْحَانَ اللّٰهِ بُكْرَةً وَاَصِيْلًا ۝ اِنِّيْ وَجَّهْتُ وَجْهِيَ لِلَّذِيْ فَطَرَ السَّمٰوٰتِ وَالْاَرْضَ حَنِيْفًا مُسْلِمًا وَمَا اَنَا مِنَ الْمُشْرِكِيْنَ",
+    latin:
+      "Allāhu akbar kabīrā wal-ḥamdu lillāhi kaṡīrā wa subḥānallāhi bukrataw wa aṣīlā. Innī wajjahtu wajhiya lillażī faṭaras-samāwāti wal-arḍa ḥanīfam muslimaw wa mā ana minal-musyrikīn.",
+    translation:
+      "Allah Mahabesar dengan sebesar-besarnya, segala puji bagi Allah dengan pujian yang banyak, dan Mahasuci Allah di waktu pagi dan petang. Sesungguhnya aku menghadapkan wajahku kepada Tuhan yang menciptakan langit dan bumi dengan lurus dan berserah diri, dan aku bukanlah termasuk orang-orang musyrik.",
+  },
+  {
+    id: 10,
+    category: "gerakan",
+    categoryLabel: "Gerakan & Bacaan",
     title: "Bacaan Ruku'",
     stepNote: "Membungkuk hingga punggung lurus, kedua tangan memegang lutut, lalu baca tasbih ruku' (3x).",
     arabic: "سُبْحَانَ رَبِّيَ الْعَظِيْمِ وَبِحَمْدِهٖ",
@@ -135,7 +148,7 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
     translation: "Mahasuci Tuhanku Yang Mahaagung dan dengan memuji-Nya.",
   },
   {
-    id: 10,
+    id: 11,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
     title: "Bacaan I'tidal (Bangkit dari Ruku')",
@@ -148,7 +161,20 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
       "Allah mendengar orang yang memuji-Nya. Ya Tuhan kami, bagi-Mu segala puji sepenuh langit dan bumi, serta sepenuh apa saja yang Engkau kehendaki setelah itu.",
   },
   {
-    id: 11,
+    id: 12,
+    category: "gerakan",
+    categoryLabel: "Gerakan & Bacaan",
+    title: "Doa Qunut Subuh (Opsional)",
+    stepNote: "Dibaca saat i'tidal rakaat kedua sholat Subuh bagi yang mengamalkannya.",
+    arabic:
+      "اَللّٰهُمَّ اهْدِنِيْ فِيْمَنْ هَدَيْتَ، وَعَافِنِيْ فِيْمَنْ عَافَيْتَ، وَتَوَلَّنِيْ فِيْمَنْ تَوَلَّيْتَ، وَبَارِكْ لِيْ فِيْمَا اَعْطَيْتَ، وَقِنِيْ شَرَّ مَا قَضَيْتَ",
+    latin:
+      "Allāhummahdinī fīman hadait, wa 'āfinī fīman 'āfait, wa tawallanī fīman tawallait, wa bārik lī fīmā a'ṭait, wa qinī syarra mā qaḍait.",
+    translation:
+      "Ya Allah, berilah aku petunjuk sebagaimana orang yang Engkau beri petunjuk, berilah aku kesehatan sebagaimana orang yang Engkau beri kesehatan, pimpinlah aku sebagaimana orang yang Engkau pimpin, berkahilah apa yang Engkau berikan kepadaku, dan lindungilah aku dari keburukan yang telah Engkau tetapkan.",
+  },
+  {
+    id: 13,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
     title: "Bacaan Sujud",
@@ -158,7 +184,7 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
     translation: "Mahasuci Tuhanku Yang Mahatinggi dan dengan memuji-Nya.",
   },
   {
-    id: 12,
+    id: 14,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
     title: "Duduk di Antara Dua Sujud",
@@ -171,7 +197,7 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
       "Ya Tuhanku, ampunilah aku, rahmatilah aku, cukupkanlah kekuranganku, angkatlah derajatku, berilah aku rezeki, berilah aku petunjuk, sehatkanlah aku, dan maafkanlah aku.",
   },
   {
-    id: 13,
+    id: 15,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
     title: "Tasyahud Awal & Akhir",
@@ -184,7 +210,7 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
       "Segala kehormatan, keberkahan, rahmat, dan kebaikan adalah milik Allah. Semoga keselamatan, rahmat Allah, dan berkah-Nya tercurah kepadamu wahai Nabi. Semoga keselamatan tercurah kepada kami dan hamba-hamba Allah yang saleh. Aku bersaksi tiada tuhan selain Allah dan Nabi Muhammad adalah utusan Allah. Ya Allah, limpahkanlah shalawat dan keberkahan kepada Nabi Muhammad dan keluarganya sebagaimana Engkau limpahkan kepada Nabi Ibrahim dan keluarganya.",
   },
   {
-    id: 14,
+    id: 16,
     category: "gerakan",
     categoryLabel: "Gerakan & Bacaan",
     title: "Salam (Penutup Sholat)",
@@ -194,7 +220,7 @@ export const TUNTUNAN_ITEMS: TuntunanItem[] = [
     translation: "Semoga keselamatan dan rahmat Allah tercurah kepada kalian.",
   },
   {
-    id: 15,
+    id: 17,
     category: "setelah-sholat",
     categoryLabel: "Setelah Sholat",
     title: "Dzikir Setelah Sholat",
