@@ -13,6 +13,7 @@ import {
   HandHeart,
   Heart,
   ListChecks,
+  ScrollText,
   Settings,
   Sparkles,
   Sun,
@@ -42,6 +43,13 @@ const MENU_ITEMS = [
     title: "Yasin & Tahlil",
     description: "Bacaan Surat Yasin (83 ayat) dan rangkaian Tahlil lengkap.",
     icon: BookMarked,
+    ready: true,
+  },
+  {
+    href: "/sholawat",
+    title: "Sholawat & Diba'",
+    description: "Sholawat pilihan & bacaan Maulid ad-Diba'i lengkap.",
+    icon: ScrollText,
     ready: true,
   },
   {

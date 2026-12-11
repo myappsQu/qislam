@@ -16,6 +16,7 @@ const APP_SHELL = [
   "/kalender",
   "/zakat",
   "/yasin-tahlil",
+  "/sholawat",
   "/mushaf",
   "/bookmark",
   "/pengaturan",
