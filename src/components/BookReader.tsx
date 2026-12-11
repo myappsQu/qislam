@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Ayat, QariCode } from "@/lib/equran";
 import type { FontScale } from "@/store/readerSlice";
@@ -56,20 +56,29 @@ export default function BookReader({
   onToggleBookmark,
 }: BookReaderProps) {
   const touchStartX = useRef<number | null>(null);
+  const bookTopRef = useRef<HTMLDivElement | null>(null);
   const safePageIndex = Math.min(pageIndex, Math.max(pages.length - 1, 0));
   const currentPageAyats = pages[safePageIndex] ?? [];
+
+  const changePage = useCallback(
+    (nextIndex: number) => {
+      onPageChange(nextIndex);
+      bookTopRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    },
+    [onPageChange]
+  );
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "ArrowRight") {
-        onPageChange(safePageIndex + 1);
+        changePage(safePageIndex + 1);
       } else if (event.key === "ArrowLeft") {
-        onPageChange(safePageIndex - 1);
+        changePage(safePageIndex - 1);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onPageChange, safePageIndex]);
+  }, [changePage, safePageIndex]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -82,9 +91,9 @@ export default function BookReader({
     touchStartX.current = null;
 
     if (deltaX < -SWIPE_THRESHOLD_PX) {
-      onPageChange(safePageIndex + 1);
+      changePage(safePageIndex + 1);
     } else if (deltaX > SWIPE_THRESHOLD_PX) {
-      onPageChange(safePageIndex - 1);
+      changePage(safePageIndex - 1);
     }
   };
 
@@ -93,13 +102,14 @@ export default function BookReader({
   return (
     <div className="space-y-4">
       <div
+        ref={bookTopRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         style={{
           backgroundColor: "var(--bg-card)",
           borderColor: "var(--border-subtle)",
         }}
-        className="overflow-hidden rounded-2xl border px-5 py-6 sm:px-8"
+        className="scroll-mt-28 overflow-hidden rounded-2xl border px-5 py-6 sm:px-8"
       >
         <div
           style={{
@@ -150,7 +160,7 @@ export default function BookReader({
         <div className="flex items-center justify-between gap-1.5 sm:gap-3">
           <button
             type="button"
-            onClick={() => onPageChange(safePageIndex - 1)}
+            onClick={() => changePage(safePageIndex - 1)}
             disabled={safePageIndex === 0}
             style={{
               backgroundColor: "var(--bg-card)",
@@ -166,7 +176,7 @@ export default function BookReader({
           <select
             aria-label="Pilih halaman"
             value={safePageIndex}
-            onChange={(e) => onPageChange(Number(e.target.value))}
+            onChange={(e) => changePage(Number(e.target.value))}
             style={{
               backgroundColor: "var(--bg-card)",
               borderColor: "var(--border-subtle)",
@@ -183,7 +193,7 @@ export default function BookReader({
 
           <button
             type="button"
-            onClick={() => onPageChange(safePageIndex + 1)}
+            onClick={() => changePage(safePageIndex + 1)}
             disabled={safePageIndex >= pages.length - 1}
             style={{
               backgroundColor: "var(--bg-card)",
