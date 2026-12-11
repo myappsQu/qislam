@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Ayat, QariCode, SuratDetail } from "@/lib/equran";
 import { getSurahTajweed } from "@/lib/tajweed-parser";
 import { TAHLIL_ITEMS } from "@/data/tahlil";
@@ -345,9 +345,42 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
                 />
               ))}
             </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <Link
+                href="/"
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)",
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition hover:opacity-85"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Menu Utama</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  stop();
+                  setActiveTab("tahlil");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                style={{
+                  backgroundColor: "var(--accent)",
+                  color: "var(--accent-contrast)",
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition hover:opacity-90"
+              >
+                <span>Lanjut ke Tahlil</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </>
         ) : (
-          <div className="space-y-4">
+          <>
+            <div className="space-y-4">
             {TAHLIL_ITEMS.map((item) => (
               <article
                 key={item.id}
@@ -413,7 +446,38 @@ export default function YasinTahlilClient({ yasin }: YasinTahlilClientProps) {
                 )}
               </article>
             ))}
-          </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("yasin");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                style={{
+                  backgroundColor: "var(--bg-card)",
+                  borderColor: "var(--border-subtle)",
+                  color: "var(--text-primary)",
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border px-4 py-2.5 text-xs font-semibold transition hover:opacity-85"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Kembali ke Yasin</span>
+              </button>
+
+              <Link
+                href="/"
+                style={{
+                  backgroundColor: "var(--accent)",
+                  color: "var(--accent-contrast)",
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold transition hover:opacity-90"
+              >
+                <span>Selesai • Menu Utama</span>
+              </Link>
+            </div>
+          </>
         )}
       </main>
 
