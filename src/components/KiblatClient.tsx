@@ -9,6 +9,7 @@ import {
   LocateFixed,
   MapPin,
   RefreshCw,
+  Search,
 } from "lucide-react";
 import {
   INDONESIAN_CITY_PRESETS,
@@ -98,6 +99,7 @@ export default function KiblatClient({
   const [fetchTrigger, setFetchTrigger] = useState<number>(0);
 
   const [deviceHeading, setDeviceHeading] = useState<number | null>(null);
+  const [cityQuery, setCityQuery] = useState("");
 
   const hasInitialStateRef = useRef(hasInitialState);
   const skipInitialFetchRef = useRef(Boolean(initialQibla || initialApiError));
@@ -376,6 +378,12 @@ export default function KiblatClient({
     : 0;
   const dialRotation =
     deviceHeading !== null ? normalizeDegrees(360 - deviceHeading) : 0;
+
+  const filteredCities = INDONESIAN_CITY_PRESETS.filter((preset) =>
+    cityQuery.trim()
+      ? preset.name.toLowerCase().includes(cityQuery.trim().toLowerCase())
+      : true
+  );
 
   return (
     <div className="min-h-screen">
@@ -803,50 +811,77 @@ export default function KiblatClient({
             kota lain.
           </p>
 
-          <div className="mt-3 flex flex-wrap gap-2">
-            {INDONESIAN_CITY_PRESETS.map((preset) => {
-              const isSelected = activePreset?.name === preset.name;
-              return (
-                <button
-                  key={preset.name}
-                  type="button"
-                  onClick={() => handleSelectPreset(preset)}
-                  aria-pressed={isSelected}
-                  style={
-                    isSelected
-                      ? {
-                          backgroundColor: "var(--accent)",
-                          color: "var(--accent-contrast)",
-                          borderColor: "var(--accent)",
-                        }
-                      : {
-                          backgroundColor: "var(--bg-surface)",
-                          color: "var(--text-primary)",
-                          borderColor: "var(--border-subtle)",
-                        }
-                  }
-                  className="rounded-xl border px-3 py-2 text-xs font-medium transition hover:opacity-85"
-                >
-                  {preset.name}
-                </button>
-              );
-            })}
+          <div className="relative mt-3">
+            <Search
+              style={{ color: "var(--text-muted)" }}
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2"
+            />
+            <input
+              type="search"
+              value={cityQuery}
+              onChange={(e) => setCityQuery(e.target.value)}
+              placeholder="Cari nama kota (mis. Malang, Solo, Padang)..."
+              aria-label="Cari kota di Indonesia"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-primary)",
+              }}
+              className="w-full rounded-xl border py-2 pl-10 pr-4 text-xs focus:outline-none sm:text-sm"
+            />
           </div>
 
-          <form
-            onSubmit={handleManualSubmit}
+          <div className="mt-3 flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+            {filteredCities.length > 0 ? (
+              filteredCities.map((preset) => {
+                const isSelected = activePreset?.name === preset.name;
+                return (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    onClick={() => handleSelectPreset(preset)}
+                    aria-pressed={isSelected}
+                    style={
+                      isSelected
+                        ? {
+                            backgroundColor: "var(--accent)",
+                            color: "var(--accent-contrast)",
+                            borderColor: "var(--accent)",
+                          }
+                        : {
+                            backgroundColor: "var(--bg-surface)",
+                            color: "var(--text-primary)",
+                            borderColor: "var(--border-subtle)",
+                          }
+                    }
+                    className="rounded-xl border px-3 py-2 text-xs font-medium transition hover:opacity-85"
+                  >
+                    {preset.name}
+                  </button>
+                );
+              })
+            ) : (
+              <p style={{ color: "var(--text-muted)" }} className="text-xs">
+                Kota &ldquo;{cityQuery}&rdquo; tidak ditemukan. Gunakan GPS otomatis di atas atau pilih kota terdekat.
+              </p>
+            )}
+          </div>
+
+          <details
             style={{ borderColor: "var(--border-subtle)" }}
-            className="mt-6 border-t pt-5"
+            className="mt-5 border-t pt-4"
           >
-            <h3
-              style={{ color: "var(--text-primary)" }}
-              className="text-sm font-semibold"
+            <summary
+              style={{ color: "var(--text-muted)" }}
+              className="cursor-pointer select-none text-xs font-semibold transition hover:opacity-80"
             >
-              Masukkan Koordinat Manual
-            </h3>
-            <p style={{ color: "var(--text-muted)" }} className="mt-1 text-xs">
-              Isi nilai lintang (Latitude) dan bujur (Longitude) dalam derajat desimal.
-            </p>
+              Opsi Lanjutan: Masukkan Koordinat Manual
+            </summary>
+
+            <form onSubmit={handleManualSubmit} className="mt-3">
+              <p style={{ color: "var(--text-muted)" }} className="text-xs">
+                Khusus jika ingin memasukkan titik lintang (Latitude) dan bujur (Longitude) sendiri.
+              </p>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
@@ -928,6 +963,7 @@ export default function KiblatClient({
               <span>Hitung Arah Kiblat</span>
             </button>
           </form>
+          </details>
         </section>
       </main>
     </div>
