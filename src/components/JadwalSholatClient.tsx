@@ -57,6 +57,8 @@ function readSavedLocation(): SavedLocation {
   }
 }
 
+const MOBILE_DAYS_PER_PAGE = 5;
+
 function writeSavedLocation(provinsi: string, kabkota: string): void {
   if (typeof window === "undefined" || !provinsi || !kabkota) {
     return;
@@ -135,6 +137,7 @@ export default function JadwalSholatClient({
   const [provinces, setProvinces] = useState<string[]>(() => initialProvinces ?? []);
   const [cities, setCities] = useState<string[]>(() => initialCities ?? []);
   const [isLocationOpen, setIsLocationOpen] = useState<boolean>(true);
+  const [mobilePage, setMobilePage] = useState(1);
   const [selectedProvinsi, setSelectedProvinsi] = useState<string>(
     () => initialSchedule?.provinsi ?? initialProvinces?.[0] ?? ""
   );
@@ -394,6 +397,7 @@ export default function JadwalSholatClient({
     setSelectedKabKota("");
     setCities([]);
     setSchedule(null);
+    setMobilePage(1);
     setIsLoading(true);
     setLoadingMessage("Memuat daftar wilayah...");
 
@@ -416,6 +420,7 @@ export default function JadwalSholatClient({
     setError(null);
     setFailedStep(null);
     setSelectedKabKota(nextKabKota);
+    setMobilePage(1);
     setIsLoading(true);
     setLoadingMessage("Memuat jadwal sholat...");
     writeSavedLocation(targetProvinsi, nextKabKota);
@@ -445,6 +450,7 @@ export default function JadwalSholatClient({
     const { controller, seq } = beginRequest();
     setError(null);
     setFailedStep(null);
+    setMobilePage(1);
     setIsLoading(true);
     setLoadingMessage("Memuat jadwal sholat...");
 
@@ -473,6 +479,7 @@ export default function JadwalSholatClient({
     const { controller, seq } = beginRequest();
     setError(null);
     setFailedStep(null);
+    setMobilePage(1);
     setIsLoading(true);
     setLoadingMessage("Memuat jadwal sholat...");
 
@@ -545,6 +552,16 @@ export default function JadwalSholatClient({
     if (!todayISO) return schedule.jadwal;
     return schedule.jadwal.filter((day) => day.tanggal_lengkap >= todayISO);
   }, [schedule, todayISO]);
+
+  const mobileTotalPages = Math.max(
+    1,
+    Math.ceil(visibleJadwal.length / MOBILE_DAYS_PER_PAGE)
+  );
+  const safeMobilePage = Math.min(mobilePage, mobileTotalPages);
+  const mobileVisibleJadwal = useMemo(() => {
+    const start = (safeMobilePage - 1) * MOBILE_DAYS_PER_PAGE;
+    return visibleJadwal.slice(start, start + MOBILE_DAYS_PER_PAGE);
+  }, [visibleJadwal, safeMobilePage]);
 
   return (
     <div className="min-h-screen">
@@ -1070,7 +1087,7 @@ export default function JadwalSholatClient({
                 className="divide-y sm:hidden"
                 style={{ borderColor: "var(--border-subtle)" }}
               >
-                {visibleJadwal.map((day) => {
+                {mobileVisibleJadwal.map((day) => {
                   const cardIsToday =
                     todayISO !== null && day.tanggal_lengkap === todayISO;
                   return (
@@ -1082,12 +1099,12 @@ export default function JadwalSholatClient({
                           : "transparent",
                         borderColor: "var(--border-subtle)",
                       }}
-                      className="p-4"
+                      className="p-3"
                     >
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                      <div className="mb-2 flex items-center justify-between gap-2">
                         <p
                           style={{ color: "var(--text-primary)" }}
-                          className="text-sm font-semibold"
+                          className="text-xs font-semibold"
                         >
                           {day.hari}, {day.tanggal} {schedule.bulan_nama}
                         </p>
@@ -1103,7 +1120,7 @@ export default function JadwalSholatClient({
                           </span>
                         )}
                       </div>
-                      <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                      <div className="grid grid-cols-4 gap-1.5 text-center text-xs">
                         {PRAYER_TIME_LABELS.map((slot) => (
                           <div
                             key={slot.key}
@@ -1111,7 +1128,7 @@ export default function JadwalSholatClient({
                               backgroundColor: "var(--bg-page)",
                               borderColor: "var(--border-subtle)",
                             }}
-                            className="rounded-lg border px-1.5 py-1.5"
+                            className="rounded-lg border px-1 py-1"
                           >
                             <p
                               style={{ color: "var(--text-muted)" }}
@@ -1121,7 +1138,7 @@ export default function JadwalSholatClient({
                             </p>
                             <p
                               style={{ color: "var(--text-primary)" }}
-                              className="mt-0.5 font-semibold tabular-nums"
+                              className="mt-0.5 text-[11px] font-semibold tabular-nums"
                             >
                               {day[slot.key]}
                             </p>
@@ -1131,6 +1148,45 @@ export default function JadwalSholatClient({
                     </div>
                   );
                 })}
+
+                {mobileTotalPages > 1 && (
+                  <div className="flex items-center justify-between gap-2 p-3">
+                    <button
+                      type="button"
+                      onClick={() => setMobilePage((p) => Math.max(1, p - 1))}
+                      disabled={safeMobilePage <= 1}
+                      style={{
+                        backgroundColor: "var(--bg-surface)",
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                      className="rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40"
+                    >
+                      ← Sebelumnya
+                    </button>
+                    <span
+                      style={{ color: "var(--text-muted)" }}
+                      className="text-xs font-medium"
+                    >
+                      Hal {safeMobilePage} / {mobileTotalPages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobilePage((p) => Math.min(mobileTotalPages, p + 1))
+                      }
+                      disabled={safeMobilePage >= mobileTotalPages}
+                      style={{
+                        backgroundColor: "var(--bg-surface)",
+                        borderColor: "var(--border-subtle)",
+                        color: "var(--text-primary)",
+                      }}
+                      className="rounded-lg border px-3 py-1.5 text-xs font-medium disabled:opacity-40"
+                    >
+                      Berikutnya →
+                    </button>
+                  </div>
+                )}
               </div>
             </section>
           </div>
