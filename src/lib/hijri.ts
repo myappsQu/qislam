@@ -110,3 +110,58 @@ export function getUpcomingHijriDays(
 
   return rows;
 }
+
+export interface CalendarGridCell {
+  date: Date;
+  gregorianDay: number;
+  inCurrentMonth: boolean;
+  isToday: boolean;
+  hijri: HijriDateInfo;
+}
+
+const MONTH_YEAR_FORMATTER = new Intl.DateTimeFormat("id-ID", {
+  month: "long",
+  year: "numeric",
+});
+
+export function formatGregorianMonthYear(year: number, monthIndex: number): string {
+  return MONTH_YEAR_FORMATTER.format(new Date(year, monthIndex, 1));
+}
+
+export function getCalendarMonthGrid(
+  year: number,
+  monthIndex: number,
+  today: Date = new Date()
+): CalendarGridCell[] {
+  const firstDay = new Date(year, monthIndex, 1);
+  const startOffset = firstDay.getDay(); // 0 (Min) .. 6 (Sab)
+  const gridStart = new Date(year, monthIndex, 1 - startOffset);
+
+  const lastDay = new Date(year, monthIndex + 1, 0);
+  const totalCells = startOffset + lastDay.getDate() > 35 ? 42 : 35;
+
+  const todayY = today.getFullYear();
+  const todayM = today.getMonth();
+  const todayD = today.getDate();
+
+  const cells: CalendarGridCell[] = [];
+  for (let i = 0; i < totalCells; i++) {
+    const d = new Date(
+      gridStart.getFullYear(),
+      gridStart.getMonth(),
+      gridStart.getDate() + i
+    );
+    cells.push({
+      date: d,
+      gregorianDay: d.getDate(),
+      inCurrentMonth: d.getMonth() === monthIndex && d.getFullYear() === year,
+      isToday:
+        d.getFullYear() === todayY &&
+        d.getMonth() === todayM &&
+        d.getDate() === todayD,
+      hijri: getHijriDateInfo(d),
+    });
+  }
+
+  return cells;
+}
