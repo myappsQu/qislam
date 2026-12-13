@@ -676,30 +676,32 @@ export default function MushafClient({ embedded = false }: MushafClientProps) {
                           onClick={
                             isMemorizeMode ? () => toggleRevealAyah(ayah.number) : undefined
                           }
-                          className={
-                            isMemorizeMode
-                              ? `cursor-pointer rounded transition ${
-                                  isBlurred ? "blur-sm select-none opacity-45" : ""
-                                }`
-                              : undefined
-                          }
+                          className={isMemorizeMode ? "cursor-pointer rounded" : undefined}
                         >
-                          {showTajweed
-                            ? parseTajweedText(cleanText).map((segment, idx) => {
-                                const meta = segment.ruleCode
-                                  ? TAJWEED_RULE_META[segment.ruleCode]
-                                  : undefined;
-                                return (
-                                  <span
-                                    key={idx}
-                                    title={meta?.label}
-                                    style={meta ? { color: meta.color } : undefined}
-                                  >
-                                    {segment.text}
-                                  </span>
-                                );
-                              })
-                            : cleanText}{" "}
+                          <span
+                            className={
+                              isBlurred
+                                ? "blur-sm select-none opacity-45 transition"
+                                : "transition"
+                            }
+                          >
+                            {showTajweed
+                              ? parseTajweedText(cleanText).map((segment, idx) => {
+                                  const meta = segment.ruleCode
+                                    ? TAJWEED_RULE_META[segment.ruleCode]
+                                    : undefined;
+                                  return (
+                                    <span
+                                      key={idx}
+                                      title={meta?.label}
+                                      style={meta ? { color: meta.color } : undefined}
+                                    >
+                                      {segment.text}
+                                    </span>
+                                  );
+                                })
+                              : cleanText}
+                          </span>{" "}
                           <span
                             style={{ color: "var(--accent)" }}
                             className="mx-1 inline-block text-[0.72em] font-semibold"
